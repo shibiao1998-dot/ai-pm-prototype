@@ -1,0 +1,60 @@
+/* ============================================================
+   DS-10 · 母子三层路由外壳 — 母工作台总览页样式（ds10-*）
+   明亮 / 蓝白 / 商务；浅灰画布、白底卡片、1px 描边、克制留白。
+   ============================================================ */
+
+.ds10-head-ico { width: 38px; height: 38px; border-radius: var(--r-md); background: var(--blue-tint); display: flex; align-items: center; justify-content: center; flex: none; }
+
+/* ---------- 母子树卡片 ---------- */
+.ds10-tree { overflow: hidden; }
+
+/* 母节点 */
+.ds10-mother { position: relative; display: flex; align-items: flex-start; gap: 14px; width: 100%; text-align: left; padding: 20px 22px; border: none; background: #fff; cursor: pointer; transition: background var(--dur-fast); }
+.ds10-mother:hover { background: var(--canvas); }
+.ds10-mother.is-focus { background: linear-gradient(180deg, oklch(0.985 0.010 300) 0%, #fff 100%); }
+.ds10-mother-rail { position: absolute; left: 0; top: 18px; bottom: 18px; width: 4px; border-radius: 0 4px 4px 0; }
+.ds10-node-ico { width: 46px; height: 46px; border-radius: var(--r-md); display: flex; align-items: center; justify-content: center; flex: none; margin-left: 6px; }
+.ds10-mother-main { flex: 1; min-width: 0; }
+.ds10-node-titlerow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ds10-ptype { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
+.ds10-ver { font-size: 12px; color: var(--text-400); padding: 1px 7px; border: 1px solid var(--border-200); border-radius: var(--r-sm); }
+.ds10-meta { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 8px; }
+.ds10-meta-i { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-500); }
+.ds10-mother-toggle { flex: none; align-self: center; }
+
+/* 中短期汇聚进度 */
+.ds10-rollup { margin-top: 14px; max-width: 520px; }
+.ds10-rollup-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 6px; }
+.ds10-rollup-val { font-size: 14px; font-weight: 600; color: var(--text-900); }
+.ds10-bar { height: 8px; border-radius: 999px; background: var(--divider); overflow: hidden; }
+.ds10-bar.sm { height: 6px; }
+.ds10-bar-fill { display: block; height: 100%; border-radius: 999px; transition: width var(--dur-slow) var(--ease-out); }
+
+/* 子节点容器 */
+.ds10-children { border-top: 1px solid var(--border-200); background: var(--canvas); padding: 0 22px; max-height: 0; overflow: hidden; transition: max-height var(--dur-slow) var(--ease-inout), padding var(--dur-slow) var(--ease-inout); }
+.ds10-children.open { max-height: 720px; padding: 18px 22px 22px; }
+.ds10-children-label { display: flex; align-items: center; gap: 6px; margin-bottom: 14px; }
+.ds10-child-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+@media (max-width: 980px) { .ds10-child-grid { grid-template-columns: 1fr; } }
+
+/* 子节点卡片 */
+.ds10-child { position: relative; background: #fff; border: 1px solid var(--border-200); border-radius: var(--r-lg); padding: 16px 16px 16px 18px; display: flex; flex-direction: column; transition: box-shadow var(--dur-base), border-color var(--dur-base), transform var(--dur-base); }
+.ds10-child:hover { box-shadow: var(--shadow-sm); border-color: var(--dm-bd); }
+.ds10-child.is-drilling { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--dm-c); }
+.ds10-child-rail { position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px; border-radius: 0 4px 4px 0; }
+.ds10-child-top { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.ds10-domain { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px; border: 1px solid; }
+.ds10-cexec { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 500; color: var(--blue-primary); }
+.ds10-child-name { font-size: 15px; font-weight: 600; color: var(--text-900); }
+.ds10-child-meta { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.ds10-child-meta .mono { font-size: 11px; color: var(--text-400); }
+.ds10-child-gt { display: flex; align-items: center; gap: 5px; margin-top: 10px; font-size: 12px; color: var(--text-500); }
+.ds10-child-prog { display: flex; align-items: center; gap: 10px; margin: 12px 0 14px; }
+.ds10-child-prog .ds10-bar { flex: 1; }
+.ds10-child-pct { font-size: 12px; font-weight: 600; color: var(--text-700); min-width: 34px; text-align: right; }
+
+/* 下钻按钮 */
+.ds10-drill { display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: 100%; height: 38px; border: none; border-radius: var(--r-sm); background: var(--blue-primary); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; transition: background var(--dur-fast), transform var(--dur-fast); }
+.ds10-drill:hover:not(:disabled) { background: var(--blue-hover); }
+.ds10-drill:active:not(:disabled) { transform: scale(.98); }
+.ds10-drill:disabled { background: var(--text-400); cursor: progress; }

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>战略层 · 灰度基线</title>
+    <script>
+      window.__designPath = "/strategy";
+      (function () {
+        // 1) 存储无害化：opaque-origin 沙箱里 window.localStorage 的「读取」即抛 SecurityError，
+        //    而 mocks.ts 在模块顶层就会访问它（readPersistedReleases）→ 阻断整个 bundle 求值。
+        //    该属性在沙箱里可被 Object.defineProperty 覆盖，替换为内存实现即可。
+        function memStore() {
+          var m = {};
+          return {
+            getItem: function (k) { return Object.prototype.hasOwnProperty.call(m, k) ? m[k] : null; },
+            setItem: function (k, v) { m[k] = String(v); },
+            removeItem: function (k) { delete m[k]; },
+            clear: function () { m = {}; },
+            key: function (i) { return Object.keys(m)[i] || null; },
+            get length() { return Object.keys(m).length; }
+          };
+        }
+        var storageBroken = false;
+        try { void window.localStorage; } catch (e) { storageBroken = true; }
+        if (storageBroken) {
+          try { Object.defineProperty(window, 'localStorage', { configurable: true, value: memStore() }); } catch (e) {}
+          try { Object.defineProperty(window, 'sessionStorage', { configurable: true, value: memStore() }); } catch (e) {}
+        }
+        // 2) 路由写入无害化：sandbox 里 pushState/replaceState 改 pathname 抛 SecurityError；
+        //    包 try/catch 降级为内存记录，SPA 内部状态机导航照常。
+        try {
+          var _push = window.history.pushState.bind(window.history);
+          window.history.pushState = function (s, t, u) {
+            try { return _push(s, t, u); }
+            catch (e) { (window.__designNavLog = window.__designNavLog || []).push(String(u)); }
+          };
+          var _rep = window.history.replaceState.bind(window.history);
+          window.history.replaceState = function (s, t, u) { try { return _rep(s, t, u); } catch (e) {} };
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="stylesheet" href="../assets/style.css" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <!-- classic script（非 module）：opaque-origin 下 no-cors 加载，静态托管无需 ACAO 头 -->
+    <script src="../assets/app.js"></script>
+  </body>
+</html>

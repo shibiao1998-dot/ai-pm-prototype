@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>四域改造原型 · 验收索引</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f5f7fb; color: #1f2d3d; padding: 40px 24px 80px; }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  h1 { font-size: 26px; margin-bottom: 6px; }
+  .sub { color: #5e6d82; font-size: 13px; margin-bottom: 18px; }
+  .banner { background: #fff7e6; border: 1px solid #f5d38f; border-radius: 10px; padding: 12px 16px; font-size: 13px; color: #8a6116; margin-bottom: 28px; line-height: 1.7; }
+  .card { background: #fff; border: 1px solid #e6ebf2; border-radius: 14px; padding: 22px 24px; margin-bottom: 18px; }
+  .card h2 { font-size: 17px; margin-bottom: 4px; }
+  .card h2 .tag { display: inline-block; font-size: 12px; font-weight: 600; color: #2563eb; background: #eaf1fe; border-radius: 6px; padding: 2px 8px; margin-left: 8px; vertical-align: 2px; }
+  .meta { color: #5e6d82; font-size: 12.5px; margin-bottom: 10px; }
+  ul { margin: 0 0 14px 18px; font-size: 13.5px; line-height: 1.9; color: #364457; }
+  .links a { display: inline-block; font-size: 13.5px; font-weight: 600; color: #fff; background: #2563eb; border-radius: 8px; padding: 8px 16px; text-decoration: none; margin-right: 10px; }
+  .links a.ghost { background: #fff; color: #2563eb; border: 1px solid #bcd0f7; font-weight: 500; }
+  .foot { color: #8a94a6; font-size: 12px; margin-top: 26px; line-height: 1.8; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>四域改造原型 · 验收索引</h1>
+  <div class="sub">2026-07-03 · 方案稿（非现状）· 基于灰度基线（origin/main 174b37e9）+ v3 真组件构建 · 全部经双环境校验零报错</div>
+  <div class="banner">
+    验收方式：逐个点开原型 → 对照卡片下方「重点看」清单操作页内交互 → 需要对照现状时打开旁边的「现状基线」链接。
+    页面内点击交互正常，但地址栏不变化、刷新回到初始态。所有操作为原型演示占位，未接后端。
+  </div>
+
+  <div class="card">
+    <h2>事务池深化 <span class="tag">issue #413</span></h2>
+    <div class="meta">改造对象：事务池认领台（ClaimDesk / p-task）· 依据 PRD #409 / ADR-0013</div>
+    <ul>
+      <li>五泳道看板：新增「等待前置」「已终止」；事务卡带 大类/小类 + 颗粒度锚定交付物</li>
+      <li>硬门槛：前置未验收 → 斜纹置灰 + 不可派发；前置终止 → 下游阻塞上浮告警</li>
+      <li>详情抽屉：六要素 + 交付物规格（AI 覆写标注）+ 结构化输入引用 + 依赖关系</li>
+      <li>依赖 DAG 视图（终止前置橙色虚线边）；AI 圈定待终止批量确认（终止理由必填）</li>
+      <li>交互留痕入口：「交互记录 N/10 轮」徽标（逐轮时间线在 #415 里看）</li>
+    </ul>
+    <div class="links"><a href="413-taskpool/index.html">打开原型</a><a class="ghost" href="../current/pages/p-task.html">现状基线对照</a></div>
+  </div>
+
+  <div class="card">
+    <h2>A2A 执行会话监看 <span class="tag">issue #415</span></h2>
+    <div class="meta">全新界面（从事务详情进入）· 依据 PRD #410 / ADR-0015</div>
+    <ul>
+      <li>会话监看：事务六要素头 + 十类消息徽标时间线 + 人↔AI 与 AI↔AI 同一口径（R2 全留痕）</li>
+      <li>四级补齐闸门逐级命中可视化（事务字段→前置产物→项目记忆→经验资产 + EV 证据）</li>
+      <li>断点等人：红框高亮 + 负责人答复框（决策理由必填 → 沉淀候选规则提示）</li>
+      <li>10 轮上限进度条 + 超限升人工三选一裁处；留痕分析侧栏（轮次统计/多轮无果标记）</li>
+      <li>会话列表页：全部会话 + 状态筛选（从列表点入不同状态的会话看各异常态）</li>
+    </ul>
+    <div class="links"><a href="415-a2a-monitor/index.html">打开原型</a><a class="ghost" href="../current/pages/p-task.html">现状基线对照</a></div>
+  </div>
+
+  <div class="card">
+    <h2>Skill 维护工作台 <span class="tag">issue #417</span></h2>
+    <div class="meta">改造对象：AI 员工模块（ai-staff）· 依据 PRD #411 / ADR-0014</div>
+    <ul>
+      <li>术语切割横幅：「AI 员工」更名交代 + 外部执行 AI 不建档；「真相源在库、文件仅种子」心智</li>
+      <li>Skill 资产清单：五环节分组（用的都是平台真实 skill 语料）+ 版本/状态/调用统计</li>
+      <li>详情页三 tab：多文件正文 / 版本历史时间线 / 进化日志审计</li>
+      <li>核心流程：修改意图 → AI 生成 → diff 预览（红绿行）→ 人确认发布（不确认不生效）→ 回滚，全程真状态变化</li>
+      <li>R3 生效规则提示：新版下一流水线节点即生效</li>
+    </ul>
+    <div class="links"><a href="417-skill-workbench/index.html">打开原型</a><a class="ghost" href="../current/pages/ai-staff.html">现状基线对照</a></div>
+  </div>
+
+  <div class="card">
+    <h2>经验资产库 <span class="tag">issue #419</span></h2>
+    <div class="meta">改造对象：知识库页（p-kb / knowledge）· 依据 PRD #412（D1-D4 裁决）</div>
+    <ul>
+      <li>更名与三类型统一实体：结项经验 / 专家知识 / 决策规则 + 平台/项目集两作用域筛选</li>
+      <li>资产卡：来源留痕（结项提炼/人工录入/决策理由提炼）+ 确认状态 + 三消费点赋能统计</li>
+      <li>详情抽屉：管理层确认门（确认/驳回，驳回必填理由）</li>
+      <li>候选规则确认队列：AI 从人工决策理由提炼的「情形/判断/理由」逐条确认（D4 核心流程）</li>
+      <li>检索三接入点说明区：立项/目标拆解 · 事务执行（A2A 四级补齐）· 卡点处置</li>
+    </ul>
+    <div class="links"><a href="419-experience-assets/index.html">打开原型</a><a class="ghost" href="../current/pages/knowledge.html">现状基线对照</a></div>
+  </div>
+
+  <div class="foot">
+    验收结论请回到对应 GitHub issue（#413 / #415 / #417 / #419）留言，或直接告知主会话逐条转达。
+    定稿后按仓库惯例把定稿原型镜像回 prototype/ 仓库目录。「现状基线对照」链接依赖同项目下的 current/ 目录（../ 相对路径），若打不开可直接从项目文件树打开 current/pages/ 下对应页面。
+  </div>
+</div>
+</body>
+</html>

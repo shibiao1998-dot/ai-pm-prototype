@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 原生项目管理平台 · 批 0 · r2</title>
+  <script>
+    /* 诊断错误覆盖层（临时，定位云端白屏用）：任何未捕获异常直接可视化，避免整页无声白屏 */
+    (function () {
+      function overlay(msg) {
+        try {
+          var el = document.getElementById('__err_overlay');
+          if (!el) {
+            el = document.createElement('div');
+            el.id = '__err_overlay';
+            el.style.cssText = 'position:fixed;top:8px;left:8px;right:8px;z-index:99999;background:#fff1f0;border:2px solid #d4380d;border-radius:8px;padding:10px 14px;font:12px/1.6 monospace;color:#a8071a;white-space:pre-wrap;max-height:45vh;overflow:auto;';
+            (document.body || document.documentElement).appendChild(el);
+          }
+          el.textContent += msg + '\n';
+        } catch (e) {}
+      }
+      window.addEventListener('error', function (e) {
+        // 带上错误堆栈（如有），否则只有页面 URL + 行号，Babel 转译后无法定位真实出错文件
+        var stack = e.error && e.error.stack ? '\n' + String(e.error.stack).split('\n').slice(0, 5).join('\n') : '';
+        overlay('[error] ' + (e.message || '') + ' @ ' + (e.filename || '').split('/').pop() + ':' + (e.lineno || '') + stack);
+      });
+      window.addEventListener('unhandledrejection', function (e) {
+        overlay('[promise] ' + ((e.reason && (e.reason.stack || e.reason.message)) || e.reason));
+      });
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="assets/tokens.css" />
+  <link rel="stylesheet" href="assets/components.css" />
+  <link rel="stylesheet" href="assets/doc_kit.css" />
+  <link rel="stylesheet" href="assets/shell.css" />
+  <link rel="stylesheet" href="assets/pages.css" />
+  <link rel="stylesheet" href="assets/pages_b1.css" />
+  <link rel="stylesheet" href="assets/pages_b2.css" />
+  <link rel="stylesheet" href="assets/pages_b3.css" />
+  <link rel="stylesheet" href="assets/pages_b4.css" />
+  <link rel="stylesheet" href="assets/pages_b5.css" />
+  <link rel="stylesheet" href="assets/pages_b6.css" />
+  <link rel="stylesheet" href="assets/pages_b7.css" />
+  <link rel="stylesheet" href="assets/pages_b8.css" />
+  <link rel="stylesheet" href="assets/pages_kb.css" />
+  <link rel="stylesheet" href="assets/pages_rules.css" />
+  <link rel="stylesheet" href="assets/pages_trace.css" />
+  <link rel="stylesheet" href="assets/pages_perm.css" />
+  <link rel="stylesheet" href="assets/pages_b8_skill.css" />
+  <link rel="stylesheet" href="assets/pages_b9.css" />
+  <link rel="stylesheet" href="assets/pages_portfolios.css" />
+  <link rel="stylesheet" href="assets/pages_b9_observ.css" />
+  <link rel="stylesheet" href="assets/designsystem.css" />
+  <link rel="stylesheet" href="assets/pages_portal.css" />
+  <link rel="stylesheet" href="assets/pages_home.css" />
+  <link rel="stylesheet" href="assets/pages_home_board.css" />
+  <link rel="stylesheet" href="assets/pages_claim.css" />
+  <link rel="stylesheet" href="assets/pages_a2a.css" />
+  <link rel="stylesheet" href="assets/pages_bx_awaiting.css" />
+  <link rel="stylesheet" href="assets/pages_opinion.css" />
+  <link rel="stylesheet" href="assets/pages_ds10.css" />
+  <link rel="stylesheet" href="assets/pages_ds09.css" />
+  <link rel="stylesheet" href="assets/pages_ds11.css" />
+  <link rel="stylesheet" href="assets/pages_memory.css" />
+  <link rel="stylesheet" href="assets/pages_ai_staff.css" />
+  <link rel="stylesheet" href="assets/pages_releases.css" />
+  <link rel="stylesheet" href="assets/pages_b10.css" />
+  <link rel="stylesheet" href="assets/pages_menu.css" />
+</head>
+<body>
+  <template id="__bundler_thumbnail" data-bg-color="#F7F9FC">
+    <svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+      <rect x="120" y="180" width="200" height="440" rx="16" fill="#2563EB" />
+      <rect x="360" y="180" width="720" height="80" rx="16" fill="#E4E8EF" />
+      <rect x="360" y="300" width="340" height="320" rx="16" fill="#E4E8EF" />
+      <rect x="740" y="300" width="340" height="320" rx="16" fill="#E4E8EF" />
+      <circle cx="220" cy="260" r="44" fill="#fff" />
+      <rect x="180" y="360" width="80" height="14" rx="7" fill="#fff" opacity="0.7" />
+      <rect x="180" y="400" width="80" height="14" rx="7" fill="#fff" opacity="0.7" />
+      <rect x="180" y="440" width="80" height="14" rx="7" fill="#fff" opacity="0.7" />
+    </svg>
+  </template>
+
+  <div id="root"></div>
+
+  <!-- React + Babel（固定版本 + 完整性校验） -->
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+  <!-- Lucide 图标（固定版本） -->
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.js"></script>
+
+  <!-- 组件与页面 -->
+  <script type="text/babel" data-presets="react" src="assets/components.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/doc_kit.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/shell.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_team_data.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_claim_data.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_a2a_monitor.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_claim_flow.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_claim_loop.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_claim_negotiate.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_home_board_data.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_home_board.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_projects.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_claim.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_opinion_data.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_b2_strategy.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_b2_intent.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_b2_charter.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_home_data.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_home_modules.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_b3_home.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_b3_intervene.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_b3_tree.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_b4.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_b4_review_data.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_b4_review.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_b4_kapian.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_b6_progress.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_b6_review.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_b6_weekly_data.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_b6_weekly.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_b6_accept.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_b_risk.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_b7_force.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_b7_knowledge.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_b7_review.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_b8_staff_data.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_b8_align.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_rules_data.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_trace_data.jsx"></script>
+  <!-- pages_b8_rules.jsx 已下线（评审合并：规则治理并入经验资产库 pages_b7_knowledge.jsx；文件保留作存档） -->
+  <script type="text/babel" data-presets="react" src="assets/pages_trace.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_b9_cost_data.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_b9_observ.jsx"></script>
+  <!-- 算力总看板（真实计费聚合重构）：替换旧版 pages_b9_costboard.jsx；DualLineChart/CB_WEEK_LABELS 挂 window 供 projcost 复用 -->
+  <script type="text/babel" data-presets="react" src="assets/pages_b10_cost_data.jsx"></script>
+  <script type="text/babel" data-presets="typescript,react" src="assets/pages_b10_costboard.tsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_b9_projcost.jsx"></script>
+  <!-- 权限设置（精细化重构）：替换旧版 pages_b9_perm.jsx -->
+  <script type="text/babel" data-presets="react" src="assets/pages_perm_data.jsx"></script>
+  <script type="text/babel" data-presets="typescript,react" src="assets/pages_perm.tsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_portfolios.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/designsystem.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_portal.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_bx_awaiting.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_opinion.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_ds10_scope.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_ds11_planning_data.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_ds09.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_memory_data.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_memory.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_ai_staff_data.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_ai_staff.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_ai_staff_detail.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_releases.jsx"></script>
+  <!-- 战略工作台（反向移植自仓库 v3）：mock 数据/api 层 在页面之前；页面用 typescript+react preset 近逐字保留 TS 源码 -->
+  <script type="text/babel" data-presets="react" src="assets/pages_strategy_data.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_b10_minutes.jsx"></script>
+  <script type="text/babel" data-presets="typescript,react" src="assets/pages_b10_distill.tsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_b10_convert_data.jsx"></script>
+  <script type="text/babel" data-presets="typescript,react" src="assets/pages_b10_convert.tsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_b10_daily_data.jsx"></script>
+  <script type="text/babel" data-presets="typescript,react" src="assets/pages_b10_daily.tsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_menu_data.jsx"></script>
+  <script type="text/babel" data-presets="typescript,react" src="assets/pages_menu.tsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_task_data.jsx"></script>
+  <script type="text/babel" data-presets="typescript,react" src="assets/pages_task.tsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/app.jsx"></script>
+</body>
+</html>

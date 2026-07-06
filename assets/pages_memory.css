@@ -1,0 +1,389 @@
+/* ============================================================
+   DS-02 · 项目记忆库 p-memory — 样式
+   笔记体（第二大脑）：连续 markdown 文档、宽松行距；
+   刻意区别于目标树连线 / 验收评级徽章 / 进度条那套数据看板样式。
+   ============================================================ */
+
+/* ---------- 页面骨架（三栏填满内容区高度） ---------- */
+.mem-page { height: 100%; display: flex; flex-direction: column; padding: 20px 28px 22px; }
+.mem-page .crumb { margin-bottom: 14px; flex: none; }
+.mem-body {
+  flex: 1; min-height: 0; display: flex;
+  background: var(--white);
+  border: 1px solid var(--border-200);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-xs);
+}
+
+/* ============================================================
+   左栏 · 分类导航
+   ============================================================ */
+.mem-rail {
+  width: 232px; flex: none; display: flex; flex-direction: column;
+  background: #FAFBFD; border-right: 1px solid var(--border-200);
+  padding: 18px 14px;
+}
+.mem-rail-head { display: flex; align-items: center; gap: 10px; padding: 0 4px 2px; }
+.mem-rail-ico {
+  width: 34px; height: 34px; flex: none; border-radius: var(--r-md);
+  background: var(--blue-tint); display: grid; place-items: center;
+}
+.mem-rail-meta { min-width: 0; }
+.mem-rail-title { font-size: 15px; font-weight: 600; color: var(--text-900); line-height: 20px; }
+.mem-rail-proj {
+  font-size: 12px; color: var(--text-500); line-height: 16px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.mem-rail-total {
+  margin: 12px 4px 16px; padding: 8px 10px;
+  background: var(--white); border: 1px solid var(--border-200); border-radius: var(--r-sm);
+  font-size: 12px; color: var(--text-500);
+}
+.mem-rail-total .mono { color: var(--text-900); font-weight: 600; }
+
+.mem-cats { display: flex; flex-direction: column; gap: 2px; }
+/* 分组小标：「全生命周期」/「笔记」 */
+.mem-group-label {
+  margin: 10px 4px 4px; font-size: 11px; font-weight: 600; letter-spacing: .04em;
+  color: var(--text-400);
+}
+.mem-group-label:first-child { margin-top: 0; }
+.mem-cat {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 10px; border: none; background: transparent;
+  border-radius: var(--r-sm); cursor: pointer; text-align: left;
+  color: var(--text-700); font-size: 13.5px; font-weight: 500;
+  transition: background var(--dur-fast) var(--ease-out);
+}
+.mem-cat:hover { background: var(--divider); }
+.mem-cat[data-on="true"] { background: var(--blue-tint); color: var(--blue-primary); font-weight: 600; }
+.mem-cat-label { flex: 1; }
+.mem-cat-badge {
+  min-width: 22px; height: 20px; padding: 0 6px; border-radius: var(--r-full);
+  display: grid; place-items: center; font-size: 11px; font-weight: 600;
+  background: var(--white); border: 1px solid var(--border-200); color: var(--text-500);
+}
+.mem-cat[data-on="true"] .mem-cat-badge { background: var(--blue-primary); border-color: var(--blue-primary); color: #fff; }
+
+.mem-rail-foot {
+  margin-top: auto; display: flex; gap: 7px; padding: 12px 6px 2px;
+  font-size: 11.5px; line-height: 17px; color: var(--text-400);
+}
+.mem-rail-foot b { color: var(--text-500); font-weight: 600; }
+
+/* ============================================================
+   中栏 · 笔记列表
+   ============================================================ */
+.mem-list { width: 348px; flex: none; display: flex; flex-direction: column; border-right: 1px solid var(--border-200); background: var(--white); }
+.mem-list-head {
+  flex: none; display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 18px; border-bottom: 1px solid var(--divider);
+}
+.mem-list-head-l { display: flex; align-items: baseline; gap: 8px; }
+.mem-list-cat { font-size: 15px; font-weight: 600; color: var(--text-900); }
+.mem-list-count { font-size: 12px; color: var(--text-400); text-wrap: balance; }
+.mem-new {
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 32px; padding: 0 12px; border: none; border-radius: var(--r-sm);
+  background: var(--blue-primary); color: #fff; font-size: 13px; font-weight: 600;
+  font-family: var(--font-sans); cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out);
+}
+.mem-new:hover { background: var(--blue-hover); }
+.mem-new.ghost { background: var(--blue-tint); color: var(--blue-primary); margin-top: 4px; }
+.mem-new.ghost:hover { background: var(--blue-soft); }
+
+.mem-list-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+.mem-card {
+  display: block; width: 100%; text-align: left; cursor: pointer;
+  border: 1px solid transparent; border-radius: var(--r-md);
+  padding: 13px 14px; background: transparent;
+  transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+.mem-card:hover { background: #FAFBFD; }
+.mem-card[data-on="true"] { background: var(--blue-tint); border-color: var(--blue-border); }
+.mem-card-title {
+  font-size: 14px; font-weight: 600; color: var(--text-900); line-height: 20px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 4px;
+}
+.mem-card-sum {
+  font-size: 12.5px; line-height: 18px; color: var(--text-500);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  margin-bottom: 10px;
+}
+.mem-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mem-card-time { font-size: 11.5px; color: var(--text-400); }
+
+.mem-list-empty {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; color: var(--text-400); padding: 40px 20px;
+}
+
+/* ---------- 来源 chip ---------- */
+.mem-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 20px; padding: 0 8px; border-radius: var(--r-full);
+  font-size: 11px; font-weight: 600; white-space: nowrap;
+}
+.mem-chip.is-ai { background: var(--ai-soft); color: var(--ai); }
+.mem-chip.is-human { background: var(--blue-tint); color: var(--blue-primary); }
+.mem-chip.is-sys { background: var(--divider); color: var(--text-500); }
+.mem-chip.lg { height: 24px; padding: 0 10px; font-size: 12px; }
+
+/* ============================================================
+   运行记录 · 全生命周期流水（只读时间线，替代中右两栏整宽呈现）
+   ============================================================ */
+.mem-runlog { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--white); }
+.mem-runlog-auto { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-400); white-space: nowrap; }
+
+/* 阶段过滤 chips */
+.mem-runlog-filters {
+  flex: none; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  padding: 12px 18px; border-bottom: 1px solid var(--divider);
+}
+.mem-stage-chip {
+  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px;
+  border: 1px solid var(--border-200); background: var(--white); border-radius: var(--r-full);
+  font-size: 12.5px; font-weight: 500; color: var(--text-700); cursor: pointer;
+  font-family: var(--font-sans);
+  transition: all var(--dur-fast) var(--ease-out);
+}
+.mem-stage-chip:hover { border-color: var(--blue-border); }
+.mem-stage-chip[data-on="true"] { background: var(--blue-tint); border-color: var(--blue-border); color: var(--blue-primary); font-weight: 600; }
+.mem-stage-chip .mono { font-size: 11px; color: var(--text-400); }
+.mem-stage-chip[data-on="true"] .mono { color: var(--blue-primary); }
+
+/* 时间线 */
+.mem-runlog-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 20px 28px 40px; }
+.mem-timeline { position: relative; max-width: 760px; display: flex; flex-direction: column; }
+.mem-timeline::before {
+  content: ""; position: absolute; left: 5px; top: 10px; bottom: 10px;
+  width: 1.5px; background: var(--border-200);
+}
+.mem-run { position: relative; display: flex; gap: 18px; padding: 0 0 26px; }
+.mem-run:last-child { padding-bottom: 0; }
+.mem-run-dot {
+  position: relative; z-index: 1; flex: none; width: 11px; height: 11px; margin-top: 5px;
+  border-radius: 50%; border: 2px solid var(--white); box-shadow: 0 0 0 1.5px var(--border-200);
+}
+.mem-run-main { flex: 1; min-width: 0; }
+.mem-run-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+.mem-run-time { font-size: 11.5px; color: var(--text-400); }
+.mem-run-stage { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; }
+.mem-run-action { font-size: 14.5px; font-weight: 600; color: var(--text-900); line-height: 21px; }
+.mem-run-detail { font-size: 13px; line-height: 20px; color: var(--text-500); margin-top: 3px; text-wrap: pretty; }
+.mem-run-links { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 9px; }
+.mem-run-link {
+  display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px;
+  border: 1px solid var(--border-200); background: var(--white); border-radius: var(--r-full);
+  font-size: 12px; font-weight: 500; color: var(--blue-primary); cursor: pointer;
+  font-family: var(--font-sans); max-width: 300px;
+  transition: all var(--dur-fast) var(--ease-out);
+}
+.mem-run-link:hover { background: var(--blue-tint); border-color: var(--blue-border); }
+.mem-run-link-t { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mem-run-link.is-kb { color: var(--success); }
+.mem-run-link.is-kb:hover { background: var(--success-bg); border-color: var(--success); }
+
+/* 收尾阶段空态 */
+.mem-runlog-empty {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; padding: 64px 24px; text-align: center;
+}
+.mem-runlog-empty-t { font-size: 14px; font-weight: 600; color: var(--text-700); }
+.mem-runlog-empty-s { font-size: 12.5px; line-height: 19px; color: var(--text-400); max-width: 380px; text-wrap: pretty; }
+
+/* 溯源跳入的运行记录高亮 */
+.mem-run[data-hl="true"] .mem-run-action { color: var(--blue-primary); }
+.mem-run[data-hl="true"]::after {
+  content: ""; position: absolute; inset: -8px -12px; border-radius: var(--r-md);
+  background: var(--blue-tint); z-index: -1;
+}
+.mem-run { z-index: 0; }
+
+/* ============================================================
+   项目记忆（AI 沉淀的可加载上下文 · 价值层）
+   ============================================================ */
+.mem-dist-list { max-width: 820px; display: flex; flex-direction: column; gap: 10px; }
+.mem-dist {
+  border: 1px solid var(--border-200); border-radius: var(--r-lg); background: var(--white);
+  overflow: hidden; transition: border-color var(--dur-fast) var(--ease-out);
+}
+.mem-dist:hover { border-color: var(--blue-border); }
+.mem-dist[data-paused="true"] { opacity: .62; }
+.mem-dist-main {
+  display: block; width: 100%; padding: 14px 16px 12px; background: none; border: none;
+  text-align: left; cursor: pointer; font-family: var(--font-sans);
+}
+.mem-dist-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.mem-dist-kind {
+  display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 9px;
+  border-radius: var(--r-full); font-size: 11.5px; font-weight: 600;
+}
+.mem-dist-state { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 500; }
+.mem-dist-state.is-rev { color: var(--ai); }
+.mem-dist-state.is-off { color: var(--text-400); }
+.mem-dist-load { margin-left: auto; font-size: 11px; color: var(--text-400); white-space: nowrap; }
+.mem-dist-stmt { font-size: 14.5px; font-weight: 600; line-height: 22px; color: var(--text-900); text-wrap: pretty; }
+.mem-dist-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 9px; }
+.mem-dist-at { font-size: 11px; color: var(--text-400); white-space: nowrap; }
+.mem-dist-scenes { display: inline-flex; gap: 6px; margin-left: auto; }
+.mem-dist-scene {
+  height: 20px; padding: 0 8px; display: inline-flex; align-items: center;
+  background: var(--bg-page); border-radius: var(--r-full); font-size: 11px; color: var(--text-500);
+}
+.mem-dist-detail { padding: 0 16px 14px; border-top: 1px dashed var(--divider); }
+.mem-dist-sec-label {
+  margin: 12px 0 6px; font-size: 11px; font-weight: 600; letter-spacing: .04em; color: var(--text-400);
+}
+.mem-dist-use, .mem-dist-last { font-size: 13px; line-height: 20px; color: var(--text-700); text-wrap: pretty; }
+.mem-dist-acts { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.mem-dist-ghost {
+  display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 11px;
+  border: 1px solid var(--border-200); background: var(--white); border-radius: var(--r-md);
+  font-size: 12.5px; font-weight: 500; color: var(--text-600); cursor: pointer;
+  font-family: var(--font-sans); transition: all var(--dur-fast) var(--ease-out);
+}
+.mem-dist-ghost:hover { border-color: var(--blue-border); color: var(--blue-primary); }
+.mem-dist-fix { margin-top: 12px; }
+.mem-dist-fix-ta {
+  width: 100%; padding: 9px 11px; border: 1px solid var(--blue-border); border-radius: var(--r-md);
+  font-family: var(--font-sans); font-size: 13px; line-height: 19px; color: var(--text-900);
+  background: var(--white); resize: vertical; outline: none; box-sizing: border-box;
+}
+.mem-dist-fix-ta:focus { box-shadow: 0 0 0 3px var(--blue-tint); }
+
+/* ============================================================
+   右栏 · 阅读 / 编辑区
+   ============================================================ */
+.mem-reader { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--white); }
+.mem-reader-bar {
+  flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 28px; border-bottom: 1px solid var(--divider);
+}
+.mem-reader-bar-l { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.mem-reader-time { font-size: 12px; color: var(--text-400); }
+.mem-reader-bar-r { display: flex; align-items: center; gap: 10px; flex: none; }
+
+.mem-trace-btn {
+  display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 11px;
+  border: 1px solid var(--border-200); background: var(--white); border-radius: var(--r-sm);
+  font-size: 12.5px; font-weight: 500; color: var(--text-700); cursor: pointer;
+  transition: all var(--dur-fast) var(--ease-out);
+}
+.mem-trace-btn:hover { border-color: var(--ai); color: var(--ai); }
+.mem-trace-btn[data-on="true"] { background: var(--ai-soft); border-color: var(--ai); color: var(--ai); }
+
+/* segmented control 阅读↔编辑 */
+.mem-seg { display: inline-flex; background: var(--divider); border-radius: var(--r-sm); padding: 3px; gap: 2px; }
+.mem-seg-btn {
+  display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 12px;
+  border: none; background: transparent; border-radius: 5px; cursor: pointer;
+  font-size: 12.5px; font-weight: 600; color: var(--text-500);
+  transition: all var(--dur-fast) var(--ease-out);
+}
+.mem-seg-btn[data-on="true"] { background: var(--white); color: var(--blue-primary); box-shadow: var(--shadow-xs); }
+
+.mem-save {
+  display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 14px;
+  border: none; border-radius: var(--r-sm); cursor: pointer;
+  font-size: 12.5px; font-weight: 600; font-family: var(--font-sans);
+  background: var(--blue-primary); color: #fff;
+  transition: all var(--dur-fast) var(--ease-out);
+}
+.mem-save:hover:not(:disabled) { background: var(--blue-hover); }
+.mem-save:disabled { background: var(--divider); color: var(--text-400); cursor: not-allowed; }
+
+/* ---------- 溯源面板 ---------- */
+.mem-trace {
+  flex: none; display: flex; align-items: flex-start; gap: 12px;
+  margin: 16px 28px 0; padding: 14px 16px;
+  background: var(--ai-soft); border: 1px solid #BAE6FD; border-radius: var(--r-md);
+  animation: page-enter var(--dur-base) var(--ease-out);
+}
+.mem-trace-ico { width: 28px; height: 28px; flex: none; border-radius: var(--r-sm); background: var(--white); display: grid; place-items: center; }
+.mem-trace-main { flex: 1; min-width: 0; }
+.mem-trace-t { font-size: 13px; color: var(--text-700); line-height: 20px; }
+.mem-trace-t b { color: var(--text-900); }
+.mem-trace-node { margin: 0 6px; padding: 1px 6px; background: var(--white); border-radius: var(--r-xs); font-size: 11.5px; color: var(--ai); }
+.mem-trace-s { font-size: 12px; color: var(--text-500); line-height: 18px; margin-top: 3px; }
+.mem-trace-go {
+  flex: none; display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px;
+  border: 1px solid var(--blue-border); background: var(--white); border-radius: var(--r-sm);
+  font-size: 12px; font-weight: 600; color: var(--blue-primary); cursor: pointer;
+  transition: all var(--dur-fast) var(--ease-out);
+}
+.mem-trace-go:hover { background: var(--blue-tint); }
+
+/* ---------- 正文滚动区 ---------- */
+.mem-reader-body { flex: 1; min-height: 0; overflow-y: auto; padding: 28px 44px 56px; }
+.mem-reader-empty {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; color: var(--text-400);
+}
+
+/* ============================================================
+   Markdown 文档排版（连续文档流 · 宽松行距 · 笔记体）
+   ============================================================ */
+.mem-doc { max-width: 720px; }
+.mem-doc .mem-h { color: var(--text-900); letter-spacing: -.01em; }
+.mem-doc .mem-h1 { font-size: 25px; line-height: 34px; font-weight: 600; margin: 0 0 18px; }
+.mem-doc .mem-h2 { font-size: 18px; line-height: 26px; font-weight: 600; margin: 30px 0 10px; }
+.mem-doc .mem-h3 { font-size: 15px; line-height: 22px; font-weight: 600; margin: 22px 0 8px; color: var(--text-700); }
+.mem-doc .mem-p { font-size: 15px; line-height: 28px; color: var(--text-700); margin: 0 0 16px; text-wrap: pretty; }
+.mem-doc .mem-p:last-child { margin-bottom: 0; }
+.mem-doc strong { font-weight: 600; color: var(--text-900); }
+.mem-doc .mem-icode {
+  font-family: var(--font-mono); font-size: 13px;
+  background: var(--divider); color: var(--blue-deep);
+  padding: 1px 6px; border-radius: var(--r-xs);
+}
+.mem-doc .mem-ul, .mem-doc .mem-ol { margin: 0 0 16px; padding-left: 24px; }
+.mem-doc .mem-ul li, .mem-doc .mem-ol li {
+  font-size: 15px; line-height: 28px; color: var(--text-700); margin-bottom: 4px; text-wrap: pretty;
+}
+.mem-doc .mem-ul { list-style: none; padding-left: 4px; }
+.mem-doc .mem-ul li { position: relative; padding-left: 20px; }
+.mem-doc .mem-ul li::before {
+  content: ""; position: absolute; left: 4px; top: 12px;
+  width: 5px; height: 5px; border-radius: 50%; background: var(--blue-primary);
+}
+.mem-doc .mem-ol { counter-reset: ol; list-style: none; padding-left: 4px; }
+.mem-doc .mem-ol li { position: relative; padding-left: 28px; counter-increment: ol; }
+.mem-doc .mem-ol li::before {
+  content: counter(ol); position: absolute; left: 0; top: 4px;
+  width: 19px; height: 19px; border-radius: var(--r-xs);
+  background: var(--blue-tint); color: var(--blue-primary);
+  font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+  display: grid; place-items: center; line-height: 1;
+}
+.mem-doc .mem-quote {
+  margin: 0 0 16px; padding: 4px 0 4px 18px;
+  border-left: 3px solid var(--blue-border); color: var(--text-500);
+}
+.mem-doc .mem-quote p { font-size: 15px; line-height: 27px; font-style: italic; margin: 0; }
+.mem-doc .mem-pre {
+  margin: 0 0 16px; padding: 14px 16px; overflow-x: auto;
+  background: #F8FAFC; border: 1px solid var(--border-200); border-radius: var(--r-md);
+}
+.mem-doc .mem-pre code {
+  font-family: var(--font-mono); font-size: 13px; line-height: 22px;
+  color: var(--text-700); white-space: pre;
+}
+
+/* ---------- 编辑态文本域 ---------- */
+.mem-editor {
+  width: 100%; max-width: 760px; min-height: 100%;
+  border: none; outline: none; resize: none; background: transparent;
+  font-family: var(--font-mono); font-size: 14px; line-height: 26px; color: var(--text-700);
+  padding: 0;
+}
+.mem-editor::placeholder { color: var(--text-400); }
+
+.mem-edit-foot {
+  flex: none; display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 28px; border-top: 1px solid var(--divider); background: #FAFBFD;
+}
+.mem-edit-by { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--text-700); }
+.mem-edit-hint { font-size: 12px; color: var(--text-400); }

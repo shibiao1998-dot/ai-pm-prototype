@@ -1,0 +1,248 @@
+/* ============================================================
+   DS-03 · 人审 awaiting 卡点队列  样式
+   ------------------------------------------------------------
+   本页确立「awaiting 暂停 → resume 恢复」的视觉底座（opinion/p-kapian/charter 三处理内页复用）。
+   延续批 0：商务蓝白、卡片描边、语义色标、≤300ms 动效、无重阴影。
+   三类闸门三色标：project_lt80=信息蓝 / review_kapian=警示橙 / board_decide=AI 青。
+   ============================================================ */
+
+/* ---------- 实时事件脉冲条（页面加载后从顶部滑入，表后端下发暂停信号） ---------- */
+.aw-livebar {
+  display: flex; align-items: center; gap: 13px;
+  padding: 13px 16px; margin-bottom: 16px;
+  background: linear-gradient(180deg, #F4FBFE 0%, #FFFFFF 70%);
+  border: 1px solid #BEE6F8; border-radius: var(--r-lg);
+  position: relative; overflow: hidden;
+  animation: aw-slidein 320ms var(--ease-out), aw-livepulse 1.4s var(--ease-out) 1;
+}
+.aw-livebar::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--ai); }
+@keyframes aw-slidein { from { transform: translateY(-14px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes aw-livepulse { 0% { box-shadow: 0 0 0 0 rgba(14,165,233,.30); } 100% { box-shadow: 0 0 0 12px rgba(14,165,233,0); } }
+.aw-livebar-ico { width: 34px; height: 34px; border-radius: var(--r-md); background: var(--ai-soft); display: flex; align-items: center; justify-content: center; flex: none; }
+.aw-livebar-main { flex: 1; min-width: 0; }
+.aw-livebar-t { font-size: 13.5px; font-weight: 600; color: var(--text-900); display: flex; align-items: center; gap: 8px; }
+.aw-livebar-evt { display: inline-flex; align-items: center; gap: 5px; font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--ai); background: var(--ai-soft); padding: 1px 7px; border-radius: var(--r-full); }
+.aw-livebar-s { font-size: 12.5px; line-height: 19px; color: var(--text-500); margin-top: 3px; }
+.aw-livebar-s .mono { color: var(--text-700); font-weight: 600; }
+.aw-livebar-btn { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 13px; border: 1px solid var(--blue-border); background: var(--blue-tint); color: var(--blue-primary); border-radius: var(--r-sm); font-size: 12.5px; font-weight: 600; cursor: pointer; transition: background var(--dur-fast); }
+.aw-livebar-btn:hover { background: var(--blue-soft); }
+
+/* SSE 连接状态小条（常态） */
+.aw-sse { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; background: #fff; border: 1px solid var(--border-300); border-radius: var(--r-sm); font-size: 12.5px; color: var(--text-500); white-space: nowrap; }
+.aw-sse-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--success); flex: none; animation: aw-breathe-dot 1.8s var(--ease-inout) infinite; }
+.aw-sse .mono { color: var(--text-700); font-weight: 600; }
+@keyframes aw-breathe-dot { 0%,100% { box-shadow: 0 0 0 0 rgba(14,159,110,.0); opacity: 1; } 50% { box-shadow: 0 0 0 4px rgba(14,159,110,.16); opacity: .7; } }
+
+/* ---------- 队列概览统计条 ---------- */
+.aw-stats { display: flex; align-items: stretch; gap: 0; background: #fff; border: 1px solid var(--border-200); border-radius: var(--r-lg); padding: 4px 6px; margin-bottom: 16px; }
+.aw-stat { flex: 1; padding: 12px 18px; border-right: 1px solid var(--divider); display: flex; flex-direction: column; gap: 3px; }
+.aw-stat:last-child { border-right: none; }
+.aw-stat-v { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 22px; line-height: 26px; font-weight: 600; color: var(--text-900); }
+.aw-stat-k { font-size: 12px; color: var(--text-500); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.aw-stat-dot { width: 8px; height: 8px; border-radius: 999px; flex: none; }
+
+/* ---------- 主布局：左队列 + 右状态机面板 ---------- */
+.aw-layout { display: grid; grid-template-columns: 1fr 392px; gap: 16px; align-items: start; }
+.aw-main { min-width: 0; }
+
+/* 闸门筛选段 */
+.aw-filter { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.aw-filter-btn { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border: 1px solid var(--border-200); background: #fff; border-radius: var(--r-sm); font-size: 12.5px; color: var(--text-500); cursor: pointer; transition: all var(--dur-fast); }
+.aw-filter-btn:hover { border-color: var(--border-300); }
+.aw-filter-btn[data-on="true"] { border-color: var(--blue-border); background: var(--blue-tint); color: var(--blue-primary); font-weight: 600; }
+.aw-filter-gdot { width: 8px; height: 8px; border-radius: 999px; flex: none; }
+.aw-filter-n { font-family: var(--font-mono); font-size: 11px; color: var(--text-400); }
+.aw-filter-btn[data-on="true"] .aw-filter-n { color: var(--blue-primary); }
+
+/* ---------- 队列列表 ---------- */
+.aw-queue { display: flex; flex-direction: column; gap: 10px; }
+.aw-item {
+  position: relative; display: flex; align-items: stretch; gap: 0; width: 100%;
+  background: #fff; border: 1px solid var(--border-200); border-radius: var(--r-lg);
+  cursor: pointer; text-align: left; overflow: hidden;
+  transition: box-shadow var(--dur-fast), border-color var(--dur-fast), transform var(--dur-fast);
+}
+.aw-item:hover { box-shadow: var(--shadow-sm); border-color: var(--border-300); transform: translateY(-1px); }
+.aw-item[data-sel="true"] { border-color: var(--blue-primary); box-shadow: 0 0 0 1px var(--blue-primary), var(--shadow-sm); }
+.aw-item-bar { width: 4px; flex: none; }
+.aw-item-main { flex: 1; min-width: 0; padding: 14px 16px 14px 18px; }
+.aw-item-top { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.aw-item-node { font-size: 13.5px; font-weight: 600; color: var(--text-900); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.aw-item-paused { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--text-400); white-space: nowrap; }
+.aw-item-paused .mono { color: var(--text-500); }
+.aw-item-waited { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; color: var(--text-700); white-space: nowrap; }
+.aw-item-ids { display: flex; align-items: center; gap: 10px; margin-top: 9px; flex-wrap: wrap; }
+.aw-id-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-500); }
+.aw-id-chip .mono { color: var(--text-700); font-weight: 600; }
+.aw-item-ctx { font-size: 12.5px; line-height: 19px; color: var(--text-500); margin-top: 9px; }
+.aw-item-ctx b { color: var(--text-700); font-weight: 600; }
+.aw-item .ivx-why-line { margin-top: 11px; }
+.aw-item .iv-ai { margin-top: 8px; font-size: 12.5px; }
+/* 触发规则标注（队列卡片可见的反向归属，纯展示；点卡进抽屉看可跳转的关联规则） */
+.aw-trigger-rule { display: inline-flex; align-items: center; gap: 6px; margin-top: 9px; font-size: 11.5px; color: var(--text-500); }
+.aw-trigger-rule .mono { font-weight: 600; color: var(--text-700); }
+.aw-trigger-rule-n { color: var(--text-500); }
+.aw-bk-inline { flex: none; display: inline-flex; align-items: center; font-size: 10.5px; font-weight: 600; padding: 1px 7px; border-radius: var(--r-full); margin-right: 2px; }
+.aw-item-side { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding-right: 14px; flex: none; }
+.aw-item > .aw-item-chev { align-self: center; padding-right: 12px; flex: none; display: flex; }
+
+/* 闸门类型徽章（三色标） */
+.aw-gate { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: var(--r-full); font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+/* 图徽章 */
+.aw-graph { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 9px; background: var(--neutral-bg); border: 1px solid var(--border-200); border-radius: var(--r-sm); font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--text-700); white-space: nowrap; }
+
+/* awaiting 暂停态脉冲点 */
+.aw-pause { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--warning); }
+.aw-pause-dot { width: 9px; height: 9px; border-radius: 999px; background: var(--warning); flex: none; animation: aw-pause-breathe 1.6s var(--ease-inout) infinite; }
+@keyframes aw-pause-breathe { 0%,100% { box-shadow: 0 0 0 0 rgba(224,138,30,.0); transform: scale(1); } 50% { box-shadow: 0 0 0 5px rgba(224,138,30,.18); transform: scale(1.12); } }
+
+/* 实时新事项滑入脉冲 */
+@keyframes aw-item-slide { from { transform: translateY(-12px); opacity: .4; } to { transform: translateY(0); opacity: 1; } }
+.aw-item.is-new { animation: aw-item-slide 280ms var(--ease-out), aw-livepulse 1.3s var(--ease-out) 1; border-color: var(--blue-border); }
+.aw-new-tag { font-size: 10.5px; font-weight: 700; color: #fff; background: var(--ai); padding: 1px 7px; border-radius: var(--r-full); }
+
+/* ---------- 右侧 · 异步反馈对话状态机面板 ---------- */
+.aw-panel { position: sticky; top: 0; background: #fff; border: 1px solid var(--border-200); border-radius: var(--r-lg); overflow: hidden; }
+.aw-panel-head { padding: 15px 18px; border-bottom: 1px solid var(--divider); display: flex; align-items: center; gap: 10px; }
+.aw-panel-head-ico { width: 32px; height: 32px; border-radius: var(--r-sm); display: flex; align-items: center; justify-content: center; flex: none; }
+.aw-panel-head-main { flex: 1; min-width: 0; }
+.aw-panel-head-t { font-size: 14px; font-weight: 600; color: var(--text-900); }
+.aw-panel-head-s { font-family: var(--font-mono); font-size: 11px; color: var(--text-400); margin-top: 1px; }
+
+/* 暂停 / 恢复 状态机指示器（awaiting → resuming → running） */
+.aw-sm { display: flex; align-items: center; padding: 14px 18px; background: var(--canvas); border-bottom: 1px solid var(--divider); }
+.aw-sm-step { display: flex; align-items: center; gap: 8px; flex: none; }
+.aw-sm-node { width: 26px; height: 26px; border-radius: 999px; display: flex; align-items: center; justify-content: center; flex: none; border: 1.5px solid var(--border-300); background: #fff; transition: all var(--dur-base) var(--ease-out); }
+.aw-sm-main { min-width: 0; }
+.aw-sm-k { font-size: 12px; font-weight: 600; color: var(--text-400); line-height: 15px; transition: color var(--dur-base); }
+.aw-sm-en { font-family: var(--font-mono); font-size: 9.5px; color: var(--text-400); line-height: 12px; letter-spacing: .02em; }
+.aw-sm-conn { flex: 1; height: 2px; background: var(--border-200); margin: 0 10px; border-radius: 2px; min-width: 14px; transition: background var(--dur-base); }
+/* 暂停态 awaiting */
+.aw-sm-step[data-s="active"][data-phase="awaiting"] .aw-sm-node { border-color: var(--warning); background: var(--warning-bg); animation: aw-pause-breathe 1.6s var(--ease-inout) infinite; }
+.aw-sm-step[data-s="active"][data-phase="awaiting"] .aw-sm-k { color: var(--warning); }
+/* 恢复中 resuming */
+.aw-sm-step[data-s="active"][data-phase="resuming"] .aw-sm-node { border-color: var(--ai); background: var(--ai-soft); }
+.aw-sm-step[data-s="active"][data-phase="resuming"] .aw-sm-k { color: var(--ai); }
+.aw-sm-spin { width: 14px; height: 14px; border-radius: 999px; border: 2px solid #BEE6F8; border-top-color: var(--ai); animation: ai-ring-spin .8s linear infinite; }
+/* 续跑 running */
+.aw-sm-step[data-s="active"][data-phase="running"] .aw-sm-node,
+.aw-sm-step[data-s="done"] .aw-sm-node { border-color: var(--success); background: var(--success); }
+.aw-sm-step[data-s="active"][data-phase="running"] .aw-sm-k { color: var(--success); }
+.aw-sm-step[data-s="done"] .aw-sm-k { color: var(--text-700); }
+.aw-sm-conn[data-on="true"] { background: var(--ai); }
+
+.aw-panel-body { padding: 16px 18px; }
+
+/* 闸门上下文摘要行 */
+.aw-ctxrow { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+
+/* prompt_payload 上下文 */
+.aw-payload { border: 1px solid var(--border-200); border-radius: var(--r-md); overflow: hidden; margin-bottom: 16px; }
+.aw-payload-head { display: flex; align-items: center; gap: 8px; padding: 9px 12px; background: var(--canvas); border-bottom: 1px solid var(--divider); font-size: 11px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; color: var(--text-400); }
+.aw-payload-head .mono { text-transform: none; letter-spacing: 0; color: var(--text-500); font-weight: 600; }
+.aw-payload-row { display: flex; gap: 12px; padding: 9px 12px; }
+.aw-payload-row:not(:last-child) { border-bottom: 1px solid var(--divider); }
+.aw-payload-k { flex: none; width: 88px; font-size: 12px; color: var(--text-500); }
+.aw-payload-v { flex: 1; min-width: 0; font-size: 12.5px; line-height: 19px; color: var(--text-900); font-weight: 500; }
+.aw-payload-v.mono { font-family: var(--font-mono); }
+.aw-payload-v b { color: var(--danger); font-weight: 700; }
+
+/* AI 引导语气泡（复用 kp-ai 基调） */
+.aw-guide { background: var(--ai-soft); border: 1px solid #BEE6F8; border-radius: var(--r-md); padding: 12px 14px; margin-bottom: 16px; }
+.aw-guide-head { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; color: var(--ai); margin-bottom: 6px; }
+.aw-guide-body { font-size: 13px; line-height: 21px; color: var(--text-700); }
+
+/* 人输入区 */
+.aw-input-label { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-400); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+.aw-input { width: 100%; min-height: 84px; resize: vertical; border: 1px solid var(--border-300); border-radius: var(--r-sm); padding: 10px 12px; font-family: var(--font-sans); font-size: 13px; line-height: 20px; color: var(--text-900); background: var(--canvas); transition: border-color var(--dur-fast), box-shadow var(--dur-fast); }
+.aw-input:focus { outline: none; border-color: var(--blue-primary); box-shadow: var(--ring-focus); background: #fff; }
+.aw-input::placeholder { color: var(--text-400); }
+
+/* 恢复续跑动作 */
+.aw-actions { margin-top: 14px; display: flex; flex-direction: column; gap: 9px; }
+.aw-actions .btn { width: 100%; justify-content: center; }
+.aw-arm-hint { display: flex; align-items: flex-start; gap: 7px; padding: 10px 12px; background: var(--blue-tint); border: 1px solid var(--blue-soft); border-radius: var(--r-sm); font-size: 12px; line-height: 18px; color: var(--text-700); }
+.aw-arm-hint .mono { font-weight: 600; color: var(--blue-primary); }
+
+/* resume 通道说明 */
+.aw-resume-note { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--divider); display: flex; align-items: center; gap: 7px; font-size: 11.5px; color: var(--text-400); }
+.aw-resume-note .mono { color: var(--text-500); }
+
+/* 跳转到各闸门专属处置内页 */
+.aw-jump { margin-top: 14px; }
+.aw-jump-btn { display: flex; align-items: center; gap: 11px; width: 100%; padding: 11px 13px; background: var(--canvas); border: 1px solid var(--border-200); border-radius: var(--r-md); cursor: pointer; text-align: left; transition: background var(--dur-fast), border-color var(--dur-fast); }
+.aw-jump-btn:hover { background: var(--blue-tint); border-color: var(--blue-border); }
+.aw-jump-ico { width: 30px; height: 30px; border-radius: var(--r-sm); display: flex; align-items: center; justify-content: center; flex: none; }
+.aw-jump-main { flex: 1; min-width: 0; }
+.aw-jump-k { font-size: 11px; color: var(--text-400); }
+.aw-jump-v { font-size: 13px; font-weight: 600; color: var(--text-900); margin-top: 1px; }
+
+/* resuming / running 覆盖态 */
+.aw-running { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 26px 22px; }
+.aw-running-ico { width: 52px; height: 52px; border-radius: 999px; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+.aw-running-ico[data-s="resuming"] { background: var(--ai-soft); }
+.aw-running-ico[data-s="running"] { background: var(--success-bg); animation: kp-pop var(--dur-slow) var(--ease-out); }
+.aw-running-t { font-size: 15px; font-weight: 600; color: var(--text-900); }
+.aw-running-s { font-size: 12.5px; line-height: 20px; color: var(--text-500); margin-top: 6px; max-width: 260px; }
+.aw-running-chan { margin-top: 14px; display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; background: var(--canvas); border: 1px solid var(--border-200); border-radius: var(--r-full); font-family: var(--font-mono); font-size: 11.5px; color: var(--text-500); }
+
+/* 面板空态 */
+.aw-panel-empty { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 44px 26px; }
+.aw-panel-empty-ico { width: 54px; height: 54px; border-radius: var(--r-md); background: var(--blue-tint); display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+.aw-panel-empty-t { font-size: 14px; font-weight: 600; color: var(--text-900); }
+.aw-panel-empty-s { font-size: 12.5px; line-height: 20px; color: var(--text-500); margin-top: 6px; max-width: 240px; }
+
+/* ---------- 底部 · 三类闸门处置内页跳转骨架 ---------- */
+.aw-downstream { margin-top: 22px; }
+.aw-downstream-head { display: flex; align-items: center; gap: 9px; margin-bottom: 12px; }
+.aw-downstream-head .t { font-size: 13px; font-weight: 600; color: var(--text-900); }
+.aw-downstream-head .s { font-size: 12px; color: var(--text-400); }
+.aw-downstream-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.aw-ds-card { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; background: #fff; border: 1px solid var(--border-200); border-radius: var(--r-lg); cursor: pointer; text-align: left; transition: box-shadow var(--dur-fast), border-color var(--dur-fast), transform var(--dur-fast); }
+.aw-ds-card:hover { box-shadow: var(--shadow-sm); border-color: var(--border-300); transform: translateY(-1px); }
+.aw-ds-card-top { display: flex; align-items: center; gap: 10px; }
+.aw-ds-ico { width: 34px; height: 34px; border-radius: var(--r-md); display: flex; align-items: center; justify-content: center; flex: none; }
+.aw-ds-name { font-size: 14px; font-weight: 600; color: var(--text-900); }
+.aw-ds-code { font-family: var(--font-mono); font-size: 11px; color: var(--text-400); }
+.aw-ds-desc { font-size: 12.5px; line-height: 19px; color: var(--text-500); }
+.aw-ds-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 2px; }
+.aw-ds-count { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-500); }
+.aw-ds-count .mono { font-weight: 700; color: var(--text-900); }
+.aw-ds-go { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--blue-primary); }
+
+/* ---------- 抽屉内 · 运行层信息行 ---------- */
+.aw-runtime { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 14px; padding: 11px 13px; background: var(--canvas); border: 1px solid var(--border-200); border-radius: var(--r-md); }
+.aw-runtime-i { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-500); }
+.aw-runtime-i b { color: var(--text-900); }
+
+/* ---------- 抽屉底部 · 裁定 + 恢复续跑 ---------- */
+.aw-disp { width: 100%; }
+.aw-disp-label { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-400); margin-bottom: 9px; }
+.aw-dec-choice { display: flex; flex-wrap: wrap; gap: 8px; }
+.aw-dec-chip { display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 14px; border: 1px solid var(--border-300); background: #fff; border-radius: var(--r-sm); font-size: 13px; font-weight: 500; color: var(--text-700); cursor: pointer; transition: all var(--dur-fast); }
+.aw-dec-chip:hover { border-color: var(--blue-border); }
+.aw-dec-chip[data-on="true"][data-variant="primary"] { border-color: var(--blue-primary); background: var(--blue-tint); color: var(--blue-primary); }
+.aw-dec-chip[data-on="true"][data-variant="secondary"] { border-color: var(--border-300); background: var(--neutral-bg); color: var(--text-900); }
+.aw-dec-chip[data-on="true"][data-variant="danger"] { border-color: var(--danger); background: var(--danger-bg); color: var(--danger); }
+
+/* 抽屉底部 resuming / running 态 */
+.aw-disp-running { display: flex; align-items: center; gap: 13px; width: 100%; padding: 4px 2px; }
+.aw-disp-running-ico { width: 38px; height: 38px; border-radius: 999px; display: flex; align-items: center; justify-content: center; flex: none; }
+.aw-disp-running-ico[data-s="resuming"] { background: var(--ai-soft); }
+.aw-disp-running-ico[data-s="running"] { background: var(--success-bg); animation: kp-pop var(--dur-slow) var(--ease-out); }
+.aw-disp-running-main { flex: 1; min-width: 0; }
+.aw-disp-running-t { font-size: 14px; font-weight: 600; color: var(--text-900); }
+.aw-disp-running-s { font-size: 12px; line-height: 18px; color: var(--text-500); margin-top: 2px; }
+
+/* 抽屉内状态机紧凑些 */
+.drawer .aw-sm { border: 1px solid var(--border-200); border-radius: var(--r-md); }
+
+@media (max-width: 1180px) {
+  .aw-layout { grid-template-columns: 1fr; }
+  .aw-panel { position: static; }
+  .aw-downstream-grid { grid-template-columns: 1fr; }
+}@media (max-width: 720px) {
+  .aw-stats { flex-direction: column; }
+  .aw-stat { border-right: none; border-bottom: 1px solid var(--divider); }
+  .aw-stat:last-child { border-bottom: none; }
+}

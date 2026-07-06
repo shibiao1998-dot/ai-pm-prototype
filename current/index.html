@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI 项目官网 v3 · 灰度基线索引</title>
+    <style>
+      body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; margin: 0; background: #f7f9fc; color: #1a2233; }
+      main { max-width: 880px; margin: 0 auto; padding: 40px 24px 80px; }
+      h1 { font-size: 22px; margin: 0 0 4px; }
+      .meta { color: #5a6b85; font-size: 13px; margin-bottom: 8px; }
+      .limits { background: #fff8e6; border: 1px solid #f0dfa8; border-radius: 8px; padding: 12px 16px; font-size: 13px; color: #6b5b1e; line-height: 1.8; margin: 16px 0 28px; }
+      .limits b { color: #4a3f12; }
+      section { background: #fff; border: 1px solid #e3e9f2; border-radius: 10px; padding: 18px 22px; margin-bottom: 18px; }
+      h2 { font-size: 16px; margin: 0 0 10px; }
+      h2 small { font-weight: 400; color: #7a8aa5; font-size: 12px; margin-left: 8px; }
+      ul { list-style: none; margin: 0; padding: 0; }
+      li { padding: 7px 0; border-bottom: 1px dashed #edf1f7; font-size: 14px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+      li:last-child { border-bottom: 0; }
+      a { color: #1f6fe0; text-decoration: none; font-weight: 500; }
+      a:hover { text-decoration: underline; }
+      code { background: #eef2f8; border-radius: 4px; padding: 1px 6px; font-size: 12px; color: #47536b; }
+      .path { color: #97a3b8; font-size: 12px; font-family: ui-monospace, monospace; }
+      em { color: #8a68c9; font-size: 12px; font-style: normal; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>AI 项目官网 v3 · 全站页面基线</h1>
+      <div class="meta">灰度基线 · 构建自 origin/main <code>174b37e9</code> · 2026-07-03 · 共 41 页（mock 数据 / 无真后端）</div>
+      <div class="limits">
+        <b>已知限制</b>：
+        ① 深层带参视图（验收档 p-accept、规则定位 rules、发布展开 releases、算力预选 cost-board、复盘/卡点节点 p-review / p-kapian 等）的 routeParams 只在内存、不进 URL——直链只呈缺省态，带参内容需从相应页面点入；
+        ② <code>p-task-be</code>（事务池·真后端精简视图）不在路由识别集内，无法直链，仅代码直挂；
+        ③ AI 员工详情等靠组件内部 state 的子视图需从列表点入；
+        ④ 页面内点击导航正常（SPA 状态机），但地址栏不随之变化（沙箱内 pushState 已无害化）。
+      </div>
+      <section>
+        <h2>门户 <small>总入口官网（全屏，无侧边导航）</small></h2>
+        <ul>
+        <li><a href="pages/portal.html">门户官网</a> <code>portal</code> <span class="path">/</span></li>
+        </ul>
+      </section>
+      <section>
+        <h2>管理工作台 <small>全局视角：总览 / 立项 / 治理 / 算力 / 权限等</small></h2>
+        <ul>
+        <li><a href="pages/home.html">项目总览</a> <code>home</code> <span class="path">/home</span></li>
+        <li><a href="pages/projects.html">项目列表</a> <code>projects</code> <span class="path">/projects</span></li>
+        <li><a href="pages/strategy.html">战略层</a> <code>strategy</code> <span class="path">/strategy</span></li>
+        <li><a href="pages/mgr-intent.html">管理层意图</a> <code>mgr-intent</code> <span class="path">/mgr-intent</span></li>
+        <li><a href="pages/pool.html">候选池</a> <code>pool</code> <span class="path">/pool</span></li>
+        <li><a href="pages/charter.html">自动立项</a> <code>charter</code> <span class="path">/charter</span></li>
+        <li><a href="pages/awaiting.html">介入工作台·人审队列</a> <code>awaiting</code> <span class="path">/awaiting</span></li>
+        <li><a href="pages/opinion.html">意见分析池</a> <code>opinion</code> <span class="path">/opinion</span></li>
+        <li><a href="pages/closure.html">结项</a> <code>closure</code> <span class="path">/closure</span></li>
+        <li><a href="pages/cost-board.html">算力总看板</a> <code>cost-board</code> <span class="path">/cost-board</span></li>
+        <li><a href="pages/ai-staff.html">AI 员工</a> <code>ai-staff</code> <span class="path">/ai-staff</span></li>
+        <li><a href="pages/align.html">价值观对齐</a> <code>align</code> <span class="path">/align</span></li>
+        <li><a href="pages/knowledge.html">经验资产库</a> <code>knowledge</code> <span class="path">/knowledge</span></li>
+        <li><a href="pages/rules.html">规则治理</a> <code>rules</code> <span class="path">/rules</span></li>
+        <li><a href="pages/trace.html">审计留痕</a> <code>trace</code> <span class="path">/trace</span></li>
+        <li><a href="pages/releases.html">发布履历</a> <code>releases</code> <span class="path">/releases</span></li>
+        <li><a href="pages/releases-admin.html">发布履历·管理</a> <code>releases-admin</code> <span class="path">/releases-admin</span></li>
+        <li><a href="pages/portfolios.html">项目集管理</a> <code>portfolios</code> <span class="path">/portfolios</span></li>
+        <li><a href="pages/perm.html">权限设置</a> <code>perm</code> <span class="path">/perm</span></li>
+        <li><a href="pages/menu-admin.html">菜单管理</a> <code>menu-admin</code> <span class="path">/menu-admin</span></li>
+        <li><a href="pages/system-logs.html">系统日志</a> <code>system-logs</code> <span class="path">/system-logs</span></li>
+        <li><a href="pages/design-system.html">设计系统</a> <code>design-system</code> <span class="path">/design-system</span></li>
+        </ul>
+      </section>
+      <section>
+        <h2>战略工作台 <small>纪要 → 蒸馏 → 转换 → 日更</small></h2>
+        <ul>
+        <li><a href="pages/strategy-minutes.html">会议纪要库</a> <code>strategy-minutes</code> <span class="path">/strategy-minutes</span></li>
+        <li><a href="pages/strategy-convert.html">纪要转换工作台</a> <code>strategy-convert</code> <span class="path">/strategy-convert</span></li>
+        <li><a href="pages/strategy-distill.html">战略蒸馏工作台</a> <code>strategy-distill</code> <span class="path">/strategy-distill</span></li>
+        <li><a href="pages/strategy-daily.html">战略日更</a> <code>strategy-daily</code> <span class="path">/strategy-daily</span></li>
+        </ul>
+      </section>
+      <section>
+        <h2>项目工作区 <small>母项目=210137 智能履约调度中台 · 子项目=210138 区域运力实时调度</small></h2>
+        <ul>
+        <li><a href="pages/p-home-mother.html">工作台总览（母项目）</a> <code>p-home-mother</code> <span class="path">/project/210137/p-home</span> <em>母项目视角 MotherWorkbench</em></li>
+        <li><a href="pages/p-tree-mother.html">目标树（母项目）</a> <code>p-tree-mother</code> <span class="path">/project/210137/p-tree</span> <em>母项目视角 MotherGoalTree</em></li>
+        <li><a href="pages/p-memory-mother.html">项目记忆（母项目）</a> <code>p-memory-mother</code> <span class="path">/project/210137/p-memory</span></li>
+        <li><a href="pages/p-home.html">工作台总览（子项目）</a> <code>p-home</code> <span class="path">/project/210138/p-home</span></li>
+        <li><a href="pages/p-tree.html">目标树与目标书（子项目）</a> <code>p-tree</code> <span class="path">/project/210138/p-tree</span></li>
+        <li><a href="pages/p-memory.html">项目记忆库（子项目）</a> <code>p-memory</code> <span class="path">/project/210138/p-memory</span></li>
+        <li><a href="pages/p-intervene.html">介入工作台·项目级</a> <code>p-intervene</code> <span class="path">/project/210138/p-intervene</span></li>
+        <li><a href="pages/p-task.html">执行事务池（ClaimDesk）</a> <code>p-task</code> <span class="path">/project/210138/p-task</span></li>
+        <li><a href="pages/p-claim.html">共创接单·旧路由（同 ClaimDesk）</a> <code>p-claim</code> <span class="path">/project/210138/p-claim</span></li>
+        <li><a href="pages/p-accept.html">逐级验收报告</a> <code>p-accept</code> <span class="path">/project/210138/p-accept</span></li>
+        <li><a href="pages/p-risk.html">风险登记册</a> <code>p-risk</code> <span class="path">/project/210138/p-risk</span></li>
+        <li><a href="pages/p-cost.html">项目费用看板</a> <code>p-cost</code> <span class="path">/project/210138/p-cost</span></li>
+        <li><a href="pages/p-review.html">循环复盘台账</a> <code>p-review</code> <span class="path">/project/210138/p-review</span></li>
+        <li><a href="pages/p-kapian.html">卡点处置</a> <code>p-kapian</code> <span class="path">/project/210138/p-kapian</span></li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>

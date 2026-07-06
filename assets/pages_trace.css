@@ -1,0 +1,15 @@
+/* ============================================================
+   留痕（pages_trace.jsx）· 样式
+   ------------------------------------------------------------
+   留痕账本独立页。账本流本身复用 pages_b8.css 里的 .ru-stream / .ru-event /
+   .ru-filters 等既有样式；本文件只补账本概览三联条。
+   ============================================================ */
+.tr-stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+.tr-stat { background: #fff; border: 1px solid var(--border-200); border-radius: var(--r-lg); padding: 15px 18px; display: flex; flex-direction: column; gap: 4px; }
+.tr-stat .v { font-family: var(--font-mono); font-size: 26px; font-weight: 600; line-height: 1; color: var(--text-900); }
+.tr-stat .k { font-size: 12px; color: var(--text-500); }
+.tr-stat.tr-stat-ai { border-color: #BEE6F8; background: var(--ai-soft); }
+
+@media (max-width: 760px) {
+  .tr-stat-row { grid-template-columns: repeat(2, 1fr); }
+}

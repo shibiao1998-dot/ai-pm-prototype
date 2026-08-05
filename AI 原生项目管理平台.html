@@ -63,6 +63,8 @@
   <link rel="stylesheet" href="assets/pages_a2a.css" />
   <link rel="stylesheet" href="assets/pages_bx_awaiting.css" />
   <link rel="stylesheet" href="assets/pages_opinion.css" />
+  <link rel="stylesheet" href="assets/pages_funnel.css" />
+  <link rel="stylesheet" href="assets/pages_me.css" />
   <link rel="stylesheet" href="assets/pages_ds10.css" />
   <link rel="stylesheet" href="assets/pages_ds09.css" />
   <link rel="stylesheet" href="assets/pages_ds11.css" />
@@ -174,6 +176,15 @@
   <script type="text/babel" data-presets="typescript,react" src="assets/pages_menu.tsx"></script>
   <script type="text/babel" data-presets="react" src="assets/pages_task_data.jsx"></script>
   <script type="text/babel" data-presets="typescript,react" src="assets/pages_task.tsx"></script>
+  <!-- 需求漏斗池：数据层 → 投递入口 → 项目内需求池 → 我的需求（提出人视角抽屉）
+       顺序即依赖顺序：数据层读 window.OB_PORTFOLIOS；我的需求用 pages_funnel.jsx 里的
+       RfQualifySteps / RfDialog，必须排在其后 -->
+  <script type="text/babel" data-presets="react" src="assets/pages_funnel_data.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_funnel_submit.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_funnel.jsx"></script>
+  <script type="text/babel" data-presets="react" src="assets/pages_funnel_mine.jsx"></script>
+  <!-- 个人工作台：复用 funnel_mine 的卡片与分组，必须排在其后 -->
+  <script type="text/babel" data-presets="react" src="assets/pages_me.jsx"></script>
   <script type="text/babel" data-presets="react" src="assets/app.jsx"></script>
 </body>
 </html>

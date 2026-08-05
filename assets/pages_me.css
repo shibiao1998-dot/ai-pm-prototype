@@ -1,0 +1,105 @@
+/* ============================================================
+   个人工作台样式（pages_me.css）· 前缀 me-
+   结构：身份卡 me-id-* → 待办计数 me-stats → 今日清单 me-today
+        → 承接单据 me-claim* → 消息 me-msg*
+   ============================================================ */
+/* 身份卡：你持有哪些身份 → 因此哪些东西会流进工作台 */
+.me-id-card{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.4fr);gap:14px;align-items:start;background:var(--white);border:1px solid var(--border-200);border-radius:var(--r-lg);padding:16px 18px;margin-bottom:16px}
+.me-id-ava{width:44px;height:44px;border-radius:50%;background:var(--blue-primary);color:#fff;font-size:18px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+.me-id-name{font-size:16px;font-weight:600;color:var(--text-900)}
+.me-id-roles{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.me-id-role{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--text-700);background:var(--neutral-bg);border-radius:var(--r-full);padding:2px 9px}
+.me-id-feeds{display:flex;flex-direction:column;gap:5px;border-left:1px solid var(--divider);padding-left:14px}
+.me-id-feed{display:flex;align-items:flex-start;gap:6px;font-size:12px;line-height:18px;color:var(--text-500);text-wrap:pretty}
+/* 待办计数卡 */
+.me-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.me-stat{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-rows:auto auto;gap:2px 10px;align-items:center;text-align:left;background:var(--white);border:1px solid var(--border-200);border-radius:var(--r-lg);padding:14px 16px;font:inherit;cursor:pointer}
+.me-stat:hover{border-color:var(--border-300);box-shadow:var(--shadow-sm)}
+.me-stat-ico{grid-row:1/3}
+.me-stat-n{font-size:22px;font-weight:700;color:var(--text-900)}
+.me-stat-n[data-zero="true"]{color:var(--text-400)}
+.me-stat-t{font-size:13px;font-weight:600;color:var(--text-900)}
+.me-stat-w{grid-column:2/4;font-size:11px;color:var(--text-500)}
+.me-stat>.ic:last-child{grid-row:1/3;justify-self:end}
+/* 模块入口卡：边界写在卡上 */
+.me-mods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.me-mod{display:flex;flex-direction:column;gap:8px;text-align:left;background:var(--white);border:1px solid var(--border-200);border-radius:var(--r-lg);padding:14px 16px;font:inherit;cursor:pointer}
+.me-mod:hover{border-color:var(--border-300);box-shadow:var(--shadow-sm)}
+.me-mod-top{display:flex;align-items:center;gap:8px}
+.me-mod-t{font-size:13px;font-weight:600;color:var(--text-900)}
+.me-mod-role{margin-left:auto;font-size:10px;font-weight:600;color:var(--text-500);background:var(--neutral-bg);border-radius:var(--r-full);padding:2px 8px;white-space:nowrap}
+.me-mod-w{font-size:12px;line-height:18px;color:var(--text-500);text-wrap:pretty}
+.me-mod-foot{display:flex;align-items:center;gap:10px;margin-top:auto}
+.me-mod-foot>.ic:last-child,.me-mod-foot>i:last-child{margin-left:auto}
+.me-mod-n{display:inline-flex;align-items:baseline;gap:4px;font-size:11px;color:var(--text-500)}
+.me-mod-n b{font-size:16px;font-weight:700;color:var(--text-900)}
+.me-mod-n[data-hot="true"] b{color:var(--ai)}
+.me-sec-n{font-size:12px;font-weight:600;color:var(--text-500);background:var(--divider);border-radius:var(--r-full);padding:1px 8px}
+@media (max-width:960px){.me-mods{grid-template-columns:1fr}}
+/* 今日清单 */
+.me-sec-h{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--text-900);margin:0 0 10px}
+.me-today{display:flex;flex-direction:column;gap:8px}
+.me-today-i{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;text-align:left;background:var(--white);border:1px solid var(--border-200);border-radius:var(--r-md);padding:11px 14px;font:inherit;cursor:pointer}
+.me-today-i:hover{border-color:var(--border-300);box-shadow:var(--shadow-sm)}
+.me-today-k{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;border-radius:var(--r-full);padding:2px 9px;white-space:nowrap}
+.me-today-i .tt{font-size:13px;font-weight:500;color:var(--text-900);min-width:0;flex:1}
+.me-today-i .ww{font-size:11px;color:var(--text-500);white-space:nowrap}
+/* 承接单据 */
+.me-claims{display:flex;flex-direction:column;gap:10px}
+.me-claim{background:var(--white);border:1px solid var(--border-200);border-radius:var(--r-lg);padding:13px 16px 14px}
+.me-claim-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.me-claim-proj{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--text-700);background:var(--neutral-bg);border-radius:var(--r-full);padding:2px 9px}
+.me-claim-id{font-size:11px;color:var(--text-400)}
+.me-claim-st{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;border-radius:var(--r-full);padding:2px 9px;margin-left:auto}
+.me-claim-t{font-size:14px;font-weight:600;color:var(--text-900);margin-top:8px}
+.me-claim-d{font-size:12px;line-height:18px;color:var(--text-500);margin-top:3px;text-wrap:pretty}
+.me-claim-foot{display:flex;align-items:center;gap:14px;margin-top:10px}
+.me-claim-prog{display:inline-flex;align-items:center;gap:7px;font-size:11px;color:var(--text-500)}
+.me-claim-prog .bar{width:120px;height:5px;border-radius:var(--r-full);background:var(--divider);overflow:hidden;display:inline-block}
+.me-claim-prog .bar span{display:block;height:100%;border-radius:var(--r-full);background:var(--blue-primary)}
+.me-claim-dl{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--text-500)}
+.me-claim-foot>button{margin-left:auto}
+/* 消息列表 */
+.me-inbox{display:flex;flex-direction:column;gap:8px}
+.me-msg{display:flex;align-items:flex-start;gap:11px;text-align:left;background:var(--white);border:1px solid var(--border-200);border-radius:var(--r-md);padding:11px 14px;font:inherit;cursor:pointer}
+.me-msg:hover{border-color:var(--border-300);box-shadow:var(--shadow-sm)}
+.me-msg[data-unread="true"]{border-color:var(--blue-border,var(--border-300));background:var(--blue-tint)}
+.me-msg-ico{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.me-msg-main{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
+.me-msg-h{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--text-900)}
+.me-msg-h em{font-style:normal;font-weight:400;color:var(--text-400)}
+.me-msg-dot{width:6px;height:6px;border-radius:50%;background:var(--danger)}
+.me-msg-x{font-size:13px;line-height:19px;color:var(--text-700);text-wrap:pretty}
+.me-msg-meta{font-size:11px;color:var(--text-400)}
+.me-msg-go{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--blue-primary);white-space:nowrap;margin-top:3px}
+@media (max-width:960px){.me-id-card{grid-template-columns:auto minmax(0,1fr)}.me-id-feeds{grid-column:1/3;border-left:none;padding-left:0}.me-stats{grid-template-columns:1fr}}
+
+/* 我提出的需求 · 跟踪列表：一行一条，状态一眼可读；点行进详情 */
+.me-rq-table{background:var(--white);border:1px solid var(--border-200);border-radius:var(--r-lg);overflow:hidden}
+.me-rq-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.7fr) 92px 180px;gap:14px;align-items:center;padding:12px 16px;border-top:1px solid var(--divider);cursor:pointer}
+.me-rq-row:hover{background:var(--canvas)}
+.me-rq-row[data-ask="true"]{background:var(--ai-soft)}
+.me-rq-row[data-ask="true"]:hover{background:oklch(0.94 0.03 300)}
+.me-rq-head{border-top:none;cursor:default;padding:9px 16px;background:var(--canvas);font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--text-400)}
+.me-rq-head:hover{background:var(--canvas)}
+.me-rq-t{font-size:13px;font-weight:600;color:var(--text-900);line-height:18px;text-wrap:pretty}
+.me-rq-note{font-size:12px;line-height:17px;color:var(--text-500);text-wrap:pretty}
+.me-rq-pill{display:inline-flex;align-items:center;font-size:11px;font-weight:600;border-radius:var(--r-full);padding:3px 10px;white-space:nowrap}
+.me-rq-when{display:inline-flex;align-items:center;justify-content:flex-end;gap:10px;font-size:11px;color:var(--text-400);white-space:nowrap}
+.me-rq-foot{padding:9px 16px;border-top:1px solid var(--divider);font-size:11px;color:var(--text-400);background:var(--canvas)}
+.ta-r{text-align:right}
+/* 详情抽屉 */
+.me-rq-now{display:flex;align-items:flex-start;gap:10px}
+.me-rq-now-x{font-size:13px;line-height:20px;color:var(--text-900);text-wrap:pretty}
+.me-rq-hist{display:flex;flex-direction:column;gap:0;border-left:2px solid var(--divider);margin-left:5px;padding-left:0}
+.me-rq-h{position:relative;display:flex;flex-direction:column;gap:2px;padding:0 0 14px 16px}
+.me-rq-h:last-child{padding-bottom:2px}
+.me-rq-h-d{position:absolute;left:-5px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--text-400);border:2px solid var(--white)}
+.me-rq-h[data-first="true"] .me-rq-h-d{background:var(--blue-primary)}
+.me-rq-h-note{font-size:12.5px;line-height:18px;color:var(--text-900);text-wrap:pretty}
+.me-rq-h[data-first="true"] .me-rq-h-note{font-weight:600}
+.me-rq-h-meta{font-size:11px;color:var(--text-400)}
+@media (max-width:1080px){.me-rq-row{grid-template-columns:minmax(0,1fr) 92px;grid-auto-rows:auto}.me-rq-note{grid-column:1/3}.me-rq-when{grid-column:1/3;justify-content:flex-start}}
+
+/* 处理抽屉：附件提示行 */
+.me-dlv-hint{display:flex;align-items:center;gap:6px;margin-top:8px;padding:9px 11px;border:1px dashed var(--border-300);border-radius:var(--r-md);font-size:11px;color:var(--text-400)}

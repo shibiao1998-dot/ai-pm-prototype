@@ -73,11 +73,13 @@ function App() {
 
   // 面包屑导航：点面包屑任一层级回到对应界面。与 navigate 不同点：它会根据目标路由
   // 是否在 PROJECT_ROUTES 里，自动切换 mode（项目内页 → project；其余 → workbench）。
-  const PROJECT_ROUTES = ['p-home', 'p-tree', 'p-memory', 'p-intervene', 'p-task', 'p-claim', 'p-accept', 'p-risk', 'p-cost', 'p-review', 'p-kapian'];
+  const PROJECT_ROUTES = ['p-home', 'p-tree', 'p-funnel', 'p-memory', 'p-intervene', 'p-task', 'p-claim', 'p-accept', 'p-risk', 'p-cost', 'p-review', 'p-kapian'];
   // 战略工作台路由集（独立 mode='strategy'）：面包屑 / 路由分发据此判定层级。
   const STRATEGY_ROUTES = ['strategy-minutes', 'strategy-distill', 'strategy-convert', 'strategy-daily'];
+  // 个人工作台路由集（独立 mode='personal'）：每个用户自己的层。
+  const PERSONAL_ROUTES = ['me-home', 'me-reqs', 'me-claims', 'me-inbox'];
   const crumbNavigate = (id) => {
-    setMode(PROJECT_ROUTES.includes(id) ? 'project' : STRATEGY_ROUTES.includes(id) ? 'strategy' : 'workbench');
+    setMode(PROJECT_ROUTES.includes(id) ? 'project' : STRATEGY_ROUTES.includes(id) ? 'strategy' : PERSONAL_ROUTES.includes(id) ? 'personal' : 'workbench');
     setFadeKey(k => k + 1);     // 触发页面淡入
     setRoute(id);
     setAiOpen(false);
@@ -89,8 +91,18 @@ function App() {
     // 不带 pid → 当作工作台级路由走面包屑导航。这样从总入口 / 任意页面点消息都能直达处置现场。
     window.__msgNav = (nav) => {
       if (!nav || !nav.route) return;
+      /* 'my-reqs'（旧抽屉别名）与 'me-reqs' 统一落到个人工作台「我提出的需求」页：
+         AI 反问提出人的消息全部走这条 —— 个人的事在个人工作台处理，不进任何项目。 */
+      if (nav.route === 'my-reqs' || nav.route === 'me-reqs') {
+        crumbNavigate('me-reqs');
+        if (nav.clarifyId) setTimeout(() => window.__meOpenClarify && window.__meOpenClarify(nav.clarifyId), 80);
+        return;
+      }
       if (nav.pid) { enterProject({ pid: nav.pid, name: nav.pname || '' }); setRoute(nav.route); }
       else crumbNavigate(nav.route);
+      // 需求澄清类消息：带 clarifyId → 落页后由目标页注册的 __rfOpenClarify 打开对应澄清抽屉。
+      // 延迟一帧等目标页挂载完成（钩子在其 useEffect 里注册）。
+      if (nav.clarifyId) setTimeout(() => window.__rfOpenClarify && window.__rfOpenClarify(nav.clarifyId), 60);
     };
   });
   // 把「当前路由 / 模式 / 项目名」挂到 window：供「异步反馈」入口自动识别用户所在模块与来源。
@@ -174,7 +186,15 @@ function App() {
   if (route === 'home') page = <HomePage onNavigate={navigate} onEnterProject={enterProject} />;
   else if (route === 'projects') page = <ProjectsList onEnterProject={enterProject} />;
   else if (route === 'awaiting') page = <AwaitingQueue onNavigate={navigate} />;
-  else if (route === 'opinion') page = <OpinionPool onNavigate={navigate} />;
+  /* 'funnel'（原「待落点需求」）与 'opinion'（原「意见分析池」）两个工作台级路由**已删除**：
+     还没落到项目的需求归提出人、由 AI 直接与他把定性做完，不存在一个等人来看的队列。
+     两个旧路由保留为别名，落到当前项目的需求池，免得旧跳转断链。 */
+  else if (route === 'funnel' || route === 'opinion') page = <ProjectFunnel project={motherProject} onNavigate={navigate} />;
+  /* 个人工作台四页（mode='personal'）：每个用户自己的层，见 pages_me.jsx */
+  else if (route === 'me-home') page = <MeHome onNavigate={(id, payload) => { crumbNavigate(id); if (payload && payload.clarifyId) setTimeout(() => window.__meOpenClarify && window.__meOpenClarify(payload.clarifyId), 80); }} />;
+  else if (route === 'me-reqs') page = <MeReqs onNavigate={navigate} />;
+  else if (route === 'me-claims') page = <MeClaims onNavigate={navigate} />;
+  else if (route === 'me-inbox') page = <MeInbox onNavigate={navigate} />;
   else if (route === 'strategy') page = <StrategyLayer onNavigate={navigate} />;
   else if (route === 'strategy-minutes') page = <StrategyMinutesPage onNavigate={navigate} />;
   else if (route === 'strategy-distill') page = <StrategyDistillPage onNavigate={navigate} />;
@@ -189,6 +209,9 @@ function App() {
   else if (route === 'p-tree') page = scope.subPid
     ? <GoalTreeBook project={project} onNavigate={navigate} />
     : <MotherGoalTree project={motherProject} onNavigate={navigate} onDrill={drillToSub} />;
+  /* p-funnel 恒指向**母项目**：需求漏斗池只属于母项目（承接需求是规划动作）。
+     子工作台侧栏已不列这一项；即使从旧链接进来，也落到子项目所属的母项目的池。 */
+  else if (route === 'p-funnel') page = <ProjectFunnel project={motherProject} onNavigate={navigate} />;
   else if (route === 'p-memory') page = <ProjectMemory project={scope.subPid ? project : motherProject} onNavigate={navigate} />;
   else if (route === 'p-intervene') page = <ProjectIntervene project={project} onNavigate={navigate} />;
   else if (route === 'p-review') page = <LoopReview nodeId={focusNode} onNavigate={navigate} />;
@@ -218,7 +241,10 @@ function App() {
 
   // portal 模式：全屏官网，不渲染顶栏/侧边外壳，独立一层。
   if (mode === 'portal') {
-    return <Portal onEnterProject={enterProject} onEnterWorkbench={goWorkbench} onEnterStrategy={goStrategy} onOpenReleases={() => crumbNavigate('releases')} />;
+    /* 官网不再挂「我的需求」抽屉：它已收编为个人工作台（me-reqs）；点消息「去回答」会跳过去 */
+    return <>
+      <Portal onEnterProject={enterProject} onEnterWorkbench={goWorkbench} onEnterStrategy={goStrategy} onOpenReleases={() => crumbNavigate('releases')} />
+    </>;
   }
 
   // workbench / project 模式：完整外壳 = 顶栏 + 侧边导航 + 主内容区（加命令面板/AI 弹层）。
@@ -246,6 +272,7 @@ function App() {
         </main>
       </div>
       <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} />
+      {/* 「我的需求」抽屉已收编为个人工作台的 me-reqs 页（pages_me.jsx），宿主下线 */}
     </div>
   );
 }

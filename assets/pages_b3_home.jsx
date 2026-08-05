@@ -458,7 +458,8 @@ function ProjectHome({ project, onNavigate, isMother, onDrill }) {
   { id: 'sec-ideal', label: '理想化状态', icon: 'target' },
   { id: 'sec-users', label: '目标用户', icon: 'users' },
   { id: 'sec-value', label: '核心价值', icon: 'gem' },
-  { id: 'sec-mid', label: '中短期目标', icon: 'flag' }] : [
+  { id: 'sec-mid', label: '中短期目标', icon: 'flag' },
+] : [
   { id: 'sec-ideal', label: '理想化状态', icon: 'target' },
   { id: 'sec-users', label: '目标用户', icon: 'users' },
   { id: 'sec-value', label: '核心价值', icon: 'gem' },
@@ -546,6 +547,8 @@ function ProjectHome({ project, onNavigate, isMother, onDrill }) {
           <UsersModule />
           <ValueModule />
           <MidModule quarter={quarter} onChangeQuarter={changeQuarter} onOpen={midOpen} isMother={isMotherMode} onDrill={onDrill} onNavigate={onNavigate} />
+          {/* 需求承接已独立为「需求漏斗池」页（路由 p-funnel，见侧栏）——
+              评审结论：需求池属于项目本身，不是主页的一个模块。 */}
           {!isMotherMode && (
             <PhaseModule quarter={quarter} month={month} onChangeMonth={changeMonth} onOpen={setDetail} />
           )}

@@ -162,13 +162,28 @@ if (!window.__OPN_NOTIFS) window.__OPN_NOTIFS = [
   { id: 'N-003', to: '周岚', type: 'done', fbId: 'FB-2026-0120', module: '项目费用看板', text: '你在「项目费用看板」提的建议已落地完成：费用可按事务下钻。', when: '05-22 16:00', read: true },
 ];
 /* pushNotif — 闭环动作触发，向提出者发提醒，并广播事件让铃铛刷新。 */
-function pushNotif({ to, type, fbId, module, text }) {
+function pushNotif({ to, toId = null, type, fbId, module, text, nav = null }) {
   const seq = (window.__notifSeq = (window.__notifSeq || 100) + 1);
-  window.__OPN_NOTIFS.unshift({ id: 'N-' + seq, to, type, fbId, module, text, when: '刚刚', read: false });
+  window.__OPN_NOTIFS.unshift({ id: 'N-' + seq, to, toId, type, fbId, module, text, nav, when: '刚刚', read: false });
   try { window.dispatchEvent(new CustomEvent('opn-notif')); } catch (e) {}
 }
-function getNotifs() { return window.__OPN_NOTIFS || []; }
-function notifUnread() { return (window.__OPN_NOTIFS || []).filter(n => !n.read).length; }
+/* notifIsMine — 收件人判定。消息属于**个人**，所以列表与红点都只算「发给我的」。
+   匹配顺序：toId 命中当前登录用户 id（首选，稳定，不受改名影响）
+           → to 命中我的姓名
+           → to 命中我的任一身份标签（如「项目集负责人」这类按角色群发的消息）。
+   ⚠后端契约：真实实现由服务端按会话过滤，前端根本不应拿到别人的消息；
+   此处的前端过滤只是原型内的等价物，不要当成权限边界。 */
+function notifIsMine(n) {
+  const me = (window.currentUser && window.currentUser()) || {};
+  const myId = window.CURRENT_USER_ID;
+  if (n.toId) return n.toId === myId;
+  if (!n.to) return false;
+  if (me.name && n.to === me.name) return true;
+  const RM = window.ROLE_META || {};
+  return (me.identities || []).some(idn => (RM[idn.role] || {}).label === n.to);
+}
+function getNotifs() { return (window.__OPN_NOTIFS || []).filter(notifIsMine); }
+function notifUnread() { return getNotifs().filter(n => !n.read).length; }
 /* 单条已读：读完某条详情即标记该条已阅（对应红点/数字自动递减）。 */
 function markNotifRead(id) { const n = (window.__OPN_NOTIFS || []).find(x => x.id === id); if (n && !n.read) { n.read = true; try { window.dispatchEvent(new CustomEvent('opn-notif')); } catch (e) {} } }
 function markNotifsRead() { (window.__OPN_NOTIFS || []).forEach(n => { n.read = true; }); try { window.dispatchEvent(new CustomEvent('opn-notif')); } catch (e) {} }
@@ -184,4 +199,4 @@ const FB_ROUTE_MODULE = {
   'p-intervene': '介入工作台', 'p-memory': '记忆库',
 };
 
-Object.assign(window, { FB_STATUS, FB_STATUS_ORDER, FB_DYN, FB_MODULE_ICON, fbModuleIcon, FB_SEED, FB_ROUTE_MODULE, pushFeedback, allFeedback, fbModules, NOTIF_TYPE, pushNotif, getNotifs, notifUnread, markNotifRead, markNotifsRead });
+Object.assign(window, { FB_STATUS, FB_STATUS_ORDER, FB_DYN, FB_MODULE_ICON, fbModuleIcon, FB_SEED, FB_ROUTE_MODULE, pushFeedback, allFeedback, fbModules, NOTIF_TYPE, pushNotif, getNotifs, notifUnread, notifIsMine, markNotifRead, markNotifsRead });

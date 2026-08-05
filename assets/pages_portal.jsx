@@ -35,6 +35,7 @@ function Portal({ onEnterProject, onEnterWorkbench, onEnterStrategy, onOpenRelea
   const [focused, setFocused] = React.useState(false); // 输入框是否聚焦（控制结果浮层显示）
   const [active, setActive] = React.useState(0);       // 键盘上下选中的结果下标
   const [relOpen, setRelOpen] = React.useState(false); // 发布履历弹窗开关
+  const [reqOpen, setReqOpen] = React.useState(false); // 提需求弹层开关（全平台唯一投递入口的调用点之一）
   const [acctOpen, setAcctOpen] = React.useState(false); // 账户下拉开关（hover 控制）
   const acctHideTimer = React.useRef(null);            // hover 离开延迟收起，避免移动到下拉时闪烁
   const inputRef = React.useRef(null);
@@ -79,6 +80,11 @@ function Portal({ onEnterProject, onEnterWorkbench, onEnterStrategy, onOpenRelea
           <span className="portal-brand-name">AI 项目官网</span>
         </div>
         <div className="portal-top-right">
+          {/* 提需求：入口刻意放在项目结构之外——投递人不必先判断归属，归属由 AI 判定 */}
+          <button className="portal-rl-btn" onClick={() => setReqOpen(true)} title="向平台提交需求 · 归属由 AI 判定">
+            <Icon name="megaphone" size={16} color="var(--blue-primary)" />
+            <span>提交需求</span>
+          </button>
           <button className="portal-rl-btn" onClick={() => setRelOpen(true)} title="查看发布履历 · 产品更新">
             <Icon name="rocket" size={16} color="var(--blue-primary)" />
             <span>发布履历</span>
@@ -96,52 +102,10 @@ function Portal({ onEnterProject, onEnterWorkbench, onEnterStrategy, onOpenRelea
               onClick={() => setAcctOpen(o => !o)}
             >{ACCOUNT.initial}<NotifDot /></button>
 
-            {acctOpen && (
-              <div className="portal-acct-menu" role="menu">
-                <div className="portal-acct-head">
-                  <span className="portal-acct-ava">{ACCOUNT.initial}</span>
-                  <span className="portal-acct-id">
-                    <span className="portal-acct-name">{ACCOUNT.name}</span>
-                  </span>
-                </div>
-                <AcctMessages />
-                {HAS_WORKBENCH_ACCESS && (
-                  <div className="portal-acct-group">
-                    <button
-                      className="portal-acct-item primary"
-                      role="menuitem"
-                      onClick={() => { setAcctOpen(false); onEnterWorkbench(); }}
-                    >
-                      <Icon name="layout-dashboard" size={16} color="var(--blue-primary)" />
-                      <span className="portal-acct-item-main">
-                        <span className="portal-acct-item-t">管理工作台</span>
-                      </span>
-                      <Icon name="arrow-right" size={15} color="var(--text-400)" />
-                    </button>
-                    {/* 战略工作台直达入口（与管理工作台同闸）：反向对齐仓库 Portal onEnterStrategy。 */}
-                    {onEnterStrategy && (
-                      <button
-                        className="portal-acct-item primary"
-                        role="menuitem"
-                        onClick={() => { setAcctOpen(false); onEnterStrategy(); }}
-                      >
-                        <Icon name="compass" size={16} color="var(--blue-primary)" />
-                        <span className="portal-acct-item-main">
-                          <span className="portal-acct-item-t">战略工作台</span>
-                        </span>
-                        <Icon name="arrow-right" size={15} color="var(--text-400)" />
-                      </button>
-                    )}
-                  </div>
-                )}
-                <div className="portal-acct-group">
-                  <button className="portal-acct-item" role="menuitem" title="退出登录（演示）">
-                    <Icon name="log-out" size={15} color="var(--text-500)" />
-                    <span className="portal-acct-item-t">退出登录</span>
-                  </button>
-                </div>
-              </div>
-            )}
+            {/* 全站唯一的账户下拉（shell.jsx AcctMenu）：官网与工作台看到的完全一致 ——
+                同样的身份卡、消息、个人工作台入口与权限闸门，不再各画一套。 */}
+            {acctOpen && <AcctMenu mode="portal" onClose={() => setAcctOpen(false)}
+              onGoWorkbench={onEnterWorkbench} onGoStrategy={onEnterStrategy} />}
           </div>
         </div>
       </header>
@@ -244,6 +208,8 @@ function Portal({ onEnterProject, onEnterWorkbench, onEnterStrategy, onOpenRelea
       </main>
 
       <ReleaseChangelogModal open={relOpen} onClose={() => setRelOpen(false)} />
+      {/* 提需求弹层：写入全平台唯一需求池（stage='inbox'），随后由「需求定性 Agent」接手 */}
+      {reqOpen && window.RequirementSubmit && <window.RequirementSubmit source="portal" onClose={() => setReqOpen(false)} />}
     </div>
   );
 }

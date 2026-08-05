@@ -1,5 +1,7 @@
 # AI 原生项目管理平台 · 架构总览（开发交接文档）
 
+> ⚠️ **仓库定位声明（2026-08-05 导入时添加）**：本文档是 Claude Design 工作台侧的原型工程说明**快照**，只描述 `prototype/` 目录内高保真原型的技术形态与文件约定；**不是**产品逻辑、API、数据模型或权限规则的真相源（真相源见 `prototype/CLAUDE.md` 的口径：实际 React/FastAPI 实现与有效 ADR 优先）。已知与当前实现的出入：第 3 节目标链路中的「周计划(week)」层已在实现中移除（`HOME_WEEK`/`WEEKS_OF` 不存在）；8.3 的「规则治理」独立页已下线并入经验资产库（`rules` 路由是别名，`pages_b8_rules.jsx` 仅存档不加载）；第 8 节部分文件名与实际不符（如 `pages_b8_staff.jsx`→`pages_ai_staff*.jsx`、`pages_b9_costboard.jsx`→`pages_b10_costboard.tsx`、`pages_b9_perm.jsx`→`pages_perm.tsx`）；本次导入新增的个人工作台（`pages_me.jsx`）与需求漏斗（`pages_funnel*.jsx`）尚未收录进本文档。
+
 > 本文档面向接手该高保真原型的开发同学。先读这份总览理解整体架构与约定，再看各 `.jsx` 文件里的中文注释了解具体功能与实现逻辑。
 
 ---
@@ -55,6 +57,8 @@
 | `pages_b8_staff_data.jsx` | AI 员工花名册 `STAFF` + 技能库 + `enrichSkill` 兜底 |
 | `pages_rules_data.jsx` | 规则治理数据：`RULES` + 三种作用方式 `RULE_MODE`（必须人来批/不合规就拦/AI 须遵照）+ `RULE_SCOPE`/`RULE_SOURCE` + 选择器（`pendingRules`/`ratifiedCount`/`rulesByMode`/`rulesForSkill` 反查） |
 | `pages_trace_data.jsx` | 留痕账本数据：`TRACE_EVENTS`（append-only）+ `TRACE_TYPES`/`TRACE_RISK`/`TRACE_FILTERS`/`TRACE_EXTRA` + `filterTrace`/`traceStats` |
+| `pages_funnel_data.jsx` | **需求漏斗池（项目内）**：需求台账 `RF_REQS`（每条带 `projectId`）+ 阶段状态机 `RF_STAGES`/`RF_TRANSITIONS`（`qualifying` 定性中 → `inbox` → … ｜ `closed` 未受理）+ **定性四步** `RF_QUALIFY_STEPS`（听懂/查重/找归属/出结论）+ 定性对话 `RfQaTurn`/`rfTurns`/`rfAnswerClarify`（多轮，AI ⇄ 提出人）+ AI 自己收口 `rfCloseOut`/`rfReopen` + 四条边界判据 `RF_BOUNDARY` + 承接影响单 `RF_GOAL_OP`/`RF_TASK_OP` + 选择器 `rfForProject`/`rfMine`/`rfQualifying`。**没有任何跨项目待办队列** |
+| `pages_funnel_mine.jsx` | **我的需求**（提出人视角抽屉，挂顶栏头像）：分组 `MY_GROUPS`（AI 在等你 / AI 正在定性 / 已进入项目 / 未受理）+ `myGroupOf` + 两级视图（列表 ⇄ 定性对话）。定性期的需求只活在这里 —— 它归提出人，不归任何管理者 |
 | `pages_projects.jsx` | 全平台项目 `PROJECTS` / `PORTFOLIOS` / `HEALTH`（也被 portal 复用） |
 
 ### 3.3 页面层
@@ -103,6 +107,8 @@
 | 总入口 | `portal` | `pages_portal.jsx` | 模糊搜索进项目 / 进工作台。键盘上下选 + Enter。 |
 | 首页 | `home` | `pages.jsx` + `pages_home_board(_data).jsx` | 项目总览看板 + 项目集思维导图（递归 `MMNode`）。 |
 | 1.1 介入 | `awaiting` | `pages_bx_awaiting.jsx` | **介入工作台（组合级 · awaiting 待人处理队列）**：「介入工作台」与「待人处理队列」的融合体——跨三类 interrupt 闸门 / 三张图汇聚后端 SSE `awaiting-human` 暂停信号。每条事项同载运行层（run/thread/graph/gate_kind/prompt_payload + 暂停→恢复状态机）与决策层（边界原因 / AI 已做 / 影响面 / AI 建议 / 规则沉淀）。点选 → 抽屉处置档案 + 裁定 + 经 `POST /resume` 回灌图（`awaiting→resuming→running`）。三类闸门：`project_lt80`→`charter` / `review_kapian`→`p-kapian` / `board_decide`→`opinion`。**已覆盖删除旧组合级 `intervene`（pages_intervene.jsx）。** |
+| 需求 | `p-funnel` | `pages_funnel.jsx` + `pages_funnel_data.jsx` + `pages_funnel_submit.jsx` | **需求漏斗池（只属于母项目）**。承接需求是**规划动作**：判该不该做 → 排优先级 → 定承接哪条目标 → 拆成事务 → **派发给哪个子项目执行**（`RfPlan.execChild`）。子项目是执行型的，它接的是事务不是需求，因此**子工作台侧栏没有这一项**，旧链接进来也落到所属母项目的池。两种视图：列表（按优先级）/ 泳道（按阶段）。定性中的意图**不在本页**，只在提出人的「我的需求」里。 |
+| 我的需求 | 抽屉（`window.__openMyReqs`，非路由） | `pages_funnel_mine.jsx` | **提出人视角**。入口只有顶栏头像菜单与消息「去回答」。AI 判不动时**直接反问提出人**（一次一个问题，最多 `RF_QUALIFY_MAX_ROUNDS` 轮）；问不到人 / 问了没人回，AI 自己收口判「未受理」并写清理由，提出人补一句即可重开。**没有「待落点需求」这类等人来看的队列，也没有「人工指定落点」按钮。** |
 | 1.2 | `projects` | `pages_projects.jsx` | 全部项目列表（表格/卡片 + 多维筛选排序）。 |
 | 2.1 | `strategy` | `pages_b2_strategy.jsx` | 战略意图识别 + 备选池。**含全站复用的「异步反馈对话」状态机**（意图识别→方案→执行）。 |
 | 2.1b | `mgr-intent` | `pages_b2_intent.jsx` | 管理者意图录入（compose→analyzing→result 状态机 + 新领域冷启动）。 |
@@ -136,7 +142,9 @@
 4. **加载态**：组件挂载后 `setTimeout` 模拟请求延迟，期间渲染 `<Skel>` 骨架。**真实开发替换为请求 loading。**
 5. **`onNavigate(routeId, payload?)`**：页面间跳转的统一入口，由 `app.jsx` 的 `navigate` 注入；`payload.nodeId` 用于跨页定位具体节点。
 6. **实时事件脉冲**：部分页面加载几秒后从顶部「滑入」一条新事项（演示实时性），如介入工作台的 `AW_NEW`、项目级介入的 `PIV_NEW`。
-7. **awaiting 暂停 / resume 恢复底座 = 介入工作台**（`pages_bx_awaiting.jsx`，路由 `awaiting`）：组合级「介入」与「待人处理队列」已融合为一页（旧 `intervene` 删除）。三类闸门（`project_lt80` / `review_kapian` / `board_decide`）共享同一暂停/恢复状态机——显式 `RUN_TRANSITIONS`（`awaiting → resuming → running`，纯函数 `runReduce`）。后端 SSE `awaiting-human` 入队，人裁定后 `POST /api/pipeline-runs/{run_id}/resume` 回灌图。每条事项同载运行层 + 决策层（边界原因/AI 已做/影响面/规则沉淀，复用 `doc_kit` 与 `ivx-*`）。项目级 `p-intervene` 为同概念的项目作用域版本，保留。ANSITIONS`（`awaiting → resuming → running`，纯函数 `runReduce`）。后端 SSE `awaiting-human` 下发暂停信号入队，人提交处置后 `POST /api/pipeline-runs/{run_id}/resume` 回灌图。DS-01（卡点）/ DS-05（意见池）复用此底座，本页只做总队列 + 进入入口。
+7. **项目内闭环 + 定性前置态**：`rfForProject(list, pid)`（`pages_funnel_data.jsx`）是项目内视图的唯一入口。需求属于**具体项目**，不存在跨项目总池。唯一的项目外阶段是 `qualifying`（定性中）—— 它**归提出人**，不属于任何项目、也不进任何管理队列，只出现在提出人的「我的需求」抽屉与消息里。AI 判不动就直接反问提出人；问不到人或提出人不回，AI 自己收口判 `closed`（未受理）并写清理由。**系统里没有任何「等人来处理」的需求队列。**
+8. **人机协作 = AI 先跑，人事后可改判**（`RF_OVERRIDE_TARGETS` / `rfOverride` / `rfUndoOverride`，`pages_funnel_data.jsx`）：默认路径是 AI 自己推进到底，系统里**没有任何等人审批的闸门**；但 AI 的每一个结论都可被**异步改判**（含「不做 / 已并入 / 未受理」等终态）。四条约束：不阻塞、可回溯（原判留档、可撤回）、有依据（理由必填且回灌给 AI）、不接管（改完仍由 AI 从新起点推进）。这是**全局模式**，其他 AI 决策点应复用同一形状。
+9. **awaiting 暂停 / resume 恢复底座 = 介入工作台**（`pages_bx_awaiting.jsx`，路由 `awaiting`）：组合级「介入」与「待人处理队列」已融合为一页（旧 `intervene` 删除）。三类闸门（`project_lt80` / `review_kapian` / `board_decide`）共享同一暂停/恢复状态机——显式 `RUN_TRANSITIONS`（`awaiting → resuming → running`，纯函数 `runReduce`）。后端 SSE `awaiting-human` 入队，人裁定后 `POST /api/pipeline-runs/{run_id}/resume` 回灌图。每条事项同载运行层 + 决策层（边界原因/AI 已做/影响面/规则沉淀，复用 `doc_kit` 与 `ivx-*`）。项目级 `p-intervene` 为同概念的项目作用域版本，保留。ANSITIONS`（`awaiting → resuming → running`，纯函数 `runReduce`）。后端 SSE `awaiting-human` 下发暂停信号入队，人提交处置后 `POST /api/pipeline-runs/{run_id}/resume` 回灌图。DS-01（卡点）/ DS-05（意见池）复用此底座，本页只做总队列 + 进入入口。
 
 ---
 
@@ -146,4 +154,5 @@
 - **AI 任务进度、自愈、分步动画**目前都是 `setTimeout` 演示，真实应由后端任务状态轮询 / WebSocket 驱动。
 - **算力/费用数据**预留了「经公司网关（6699.com）逐次采集」的接口语义（见 `pages_b9_*`）。
 - 改 UI 原语（`components.jsx`）或文档套件（`doc_kit.jsx`）会**全站生效**，改前先确认影响面。
+- **需求漏斗池的后端现状**：当前后端只有「项目需求池」平铺列表（9 个字段：`source_unique_id`/`project_pid`/`title`/`content`/`proposer_id`/`proposer_name`/`proposed_at`/`source_type`/`source_link`）+ 三个接口（分页列表、单条 upsert、BCS 全量刷新），**仅够支撑 `inbox` 一段**。漏斗所需字段（`funnel_stage` / `qualify_result` / `req_type` / `confidence` / `hint_portfolio_id` / `portfolio_id` / `parent_project_id` / `linked_goal_id` / `child_project_id` / `merged_into` / `stage_history`）与两个接口（定性、推进一跳）**均为待补**，`pages_funnel_data.jsx` 里逐处以 `⚠后端契约` 标注，前端不假装已有。另外后端**没有**搜索/筛选/排序参数，页面筛选一律是「仅筛选已加载数据」并在界面显式标注；刷新是分钟级长任务、需防重复点击、浏览器取消不代表服务端事务取消。
 - JSX 注释只能写在 JS 区域或作为子节点 `{/* */}`，**不能写在标签的属性之间**。

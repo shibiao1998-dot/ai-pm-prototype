@@ -76,6 +76,9 @@ function TpTaskCard({ task, onOpen, onOpenInteraction, onClaim }) {
     <div className={cardCls} data-status={task.status} onClick={() => onOpen(task)} title="点击查看事务单详情">
       <div className="cl-card-top">
         <span className="cl-card-id mono">{task.id}</span>
+        {/* 直通需求：未经定性、不挂目标的独立事务（过渡通道），必须与规划拆出的事务可区分 */}
+        {task.direct && <span className="cl-ext-chip" title="提出人直通需求：原文打包、未经 AI 预处理、不挂任何目标；无交互派发 AI 员工平台">
+          <Icon name="zap" size={10} color="var(--warning)" />直通需求</span>}
         {/* 延期标签：接单人提交延期申请后挂出（新截止见单据抽屉） */}
         {task.ext && <span className="cl-ext-chip"><Icon name="alarm-clock" size={10} color="var(--warning)" />延期至 {task.ext.to}</span>}
         <span className="cl-card-status" style={{ color: st.c, background: st.bg }}>
@@ -950,6 +953,8 @@ function TpDagView({ tasks, onOpenTask }) {
 /* ---------- 主页面内核：ClaimDeskInner（由 ClaimDesk 外层 ErrorBoundary 包裹） ---------- */
 function ClaimDeskInner({ project, onNavigate }) {
   const [view, setView] = React.useState('board');   // board | dag | dict
+  /* 只看直通需求：用户直通提交、原文打包未经定性的事务（演示与审计入口） */
+  const [onlyDirect, setOnlyDirect] = React.useState(false);
   const [detail, setDetail] = React.useState(null);  // 事务详情抽屉
   const [a2aTask, setA2aTask] = React.useState(null);        // 交互记录 → 全屏 A2A 会话监看覆盖层（#415）
   // 接单人机协作闭环：taskPatch = 会话级状态补丁（id → 覆盖字段），叠加在种子数据上；
@@ -965,9 +970,12 @@ function ClaimDeskInner({ project, onNavigate }) {
   const ver = versions.find(v => v.id === verId) || versions[0];
   const isHistory = !ver.current;
   // 兜底：种子数据缺失（数据不匹配的项目形态）时用空数组，看板照常渲染空态而非崩溃。
-  const tasks = isHistory
+  const tasksAll = isHistory
     ? (ver.tasks || [])
     : (Array.isArray(TP_TASKS) ? TP_TASKS : []).map(t0 => taskPatch[t0.id] ? { ...t0, ...taskPatch[t0.id] } : t0);
+  /* 直通需求条数常驻可见；开着筛选时看板只剩直通条目（含各泳道空态） */
+  const directN = tasksAll.filter(t => t.direct).length;
+  const tasks = onlyDirect ? tasksAll.filter(t => t.direct) : tasksAll;
   const loopTask = loopId ? tasks.find(x => x.id === loopId) : null;
   const patchLoop = (patch) => setTaskPatch(p => ({ ...p, [loopId]: { ...(p[loopId] || {}), ...patch } }));
   // AI 验收：存在「回传已提交（checking + _loop）」的闭环事务时，2.6s 后自动出结论（mock；真实由 SSE 回推 verdict）。
@@ -1024,6 +1032,14 @@ function ClaimDeskInner({ project, onNavigate }) {
           </div>
         </div>
         <div className="page-head-right tp-head-acts">
+          {/* 直通需求筛选：一眼看到「用户直通提交、未经定性」的事务有几条、都在哪个泳道 */}
+          {directN > 0 &&
+          <div className="tp-viewtabs">
+            <button className={`tp-viewtab${onlyDirect ? ' on' : ''}`} onClick={() => setOnlyDirect(o => !o)}
+            title="只看用户直通提交的需求事务：原文打包、未经定性、不挂目标，由 AI 员工平台无交互承接">
+              <Icon name="zap" size={14} color="currentColor" />直通需求 <b className="mono">{directN}</b>
+            </button>
+          </div>}
           <div className="tp-viewtabs">
             <button className={`tp-viewtab${view === 'board' ? ' on' : ''}`} onClick={() => setView('board')}><Icon name="columns-3" size={14} color="currentColor" />认领台</button>
             {/* 历史版本为只读快照：DAG / 字典只对当前版本有效 */}

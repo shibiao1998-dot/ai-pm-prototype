@@ -30,15 +30,21 @@ const NAV_PORTFOLIO = [
   { id: 'projects', label: '项目列表', icon: 'box' },
   { id: 'strategy', label: '战略意图识别', icon: 'compass' },
   { id: 'mgr-intent', label: '管理者意图', icon: 'pen-line' },
+  /* 「需求漏斗池」已按评审移入项目内（母/子工作台 p-funnel）——需求是提给具体项目的，
+     由该项目专属 AI 判该不该做；管理工作台不再持有需求池。
+     原「待落点需求」也已删除：还没落到项目的需求归提出人，AI 直接反问他把定性做完，
+     不需要一个让管理者来看、来指定落点的队列。它现在只在顶栏头像 › 我的需求里。 */
   { id: 'pool', label: '项目备选池', icon: 'inbox' },
   { id: 'charter', label: '自动立项', icon: 'clipboard-check' },
   { id: 'awaiting', label: '介入工作台', icon: 'list-checks', badge: 6 },
-  { id: 'opinion', label: '意见分析池', icon: 'messages-square', badge: 3 },
+  /* 「意见分析池」已收编为需求漏斗池按「AI 项目官网」项目集预筛的实例
+     （它本就是官网这个项目自己的需求漏斗池，不是另一个池）；
+     路由 'opinion' 保留为别名，旧跳转不断链（见 app.jsx） */
   { id: 'closure', label: '结项审批', icon: 'package-check', badge: 2 },
   { id: 'cost-board', label: '算力总看板', icon: 'receipt' }]
 },
 { group: '治理', items: [
-  { id: 'ai-staff', label: 'Skill 工作台', icon: 'puzzle' },
+  { id: 'ai-staff', label: 'Skill 维护工作台', icon: 'puzzle' },
   { id: 'knowledge', label: '经验资产库', icon: 'library' },
   /* 「规则治理」已并入经验资产库（评审合并：规则＝经验资产的强制型子集，统一维护、统一 RAG 检索）；
      路由 'rules' 保留为别名指向经验资产库，旧跳转不断链（见 app.jsx） */
@@ -53,6 +59,17 @@ const NAV_PORTFOLIO = [
 /* ---------- 战略工作台导航（独立 mode='strategy' 层） ----------
    蒸馏 / 转换 / 日更与版本三模块自管理工作台迁出，独立成层；入口与管理工作台同闸
    （平台管理者 / 项目集负责人），见 TopBar 账户下拉。id 对应 app.jsx 的 STRATEGY_ROUTES。 */
+/* ---------- 个人工作台导航 ----------
+   每个系统用户（不分角色）都有一个自己的工作台：跟自己有关的需求 / 单据 / 消息
+   自动流转到这里统一处理，不必逐个项目去看。id 对应 app.jsx 的 PERSONAL_ROUTES。 */
+const NAV_PERSONAL = [
+{ group: '个人工作台', items: [
+  { id: 'me-home', label: '我的总览', icon: 'circle-user-round' },
+  { id: 'me-reqs', label: '我提出的需求', icon: 'lightbulb' },
+  { id: 'me-claims', label: '我承接的单据', icon: 'square-check-big' },
+  { id: 'me-inbox', label: '通知与消息', icon: 'bell' }]
+}];
+
 const NAV_STRATEGY = [
 { group: '战略工作台', items: [
   { id: 'strategy-minutes', label: '会议纪要库', icon: 'database' },
@@ -75,6 +92,7 @@ const NAV_PROJECT_MOTHER = [
 { group: '规划工作台', scope: 'mother', items: [
   { id: 'p-home', label: '项目主页', icon: 'layout-dashboard' },
   { id: 'p-tree', label: '目标树', icon: 'git-fork' },
+  { id: 'p-funnel', label: '需求漏斗池', icon: 'filter' },
   { id: 'p-intervene', label: '介入工作台', icon: 'hand' }]
 }];
 
@@ -83,6 +101,8 @@ const NAV_PROJECT_CHILD = [
   { id: 'p-home', label: '项目主页', icon: 'box' },
   { id: 'p-tree', label: '目标树', icon: 'git-fork' },
   { id: 'p-memory', label: '记忆库', icon: 'notebook-pen' },
+  /* 子项目**没有**需求漏斗池：承接需求是规划动作（判该不该做 / 排优先级 / 定承接目标），
+     只发生在母项目。子项目是执行型的，它接的是母项目派下来的事务，不是原始需求。 */
   { id: 'p-task', label: '执行事务池', icon: 'square-check-big' },
   { id: 'p-review', label: '逐环审核', icon: 'list-checks' },
   { id: 'p-accept', label: '验收与闭环', icon: 'circle-check' },
@@ -179,6 +199,22 @@ function Sidebar({ current, onNavigate, collapsed, mode = 'workbench', onExitPro
       </nav>);
   }
 
+  // 个人工作台：每个用户自己的层（导航集为 NAV_PERSONAL），结构同战略层
+  if (mode === 'personal') {
+    return (
+      <nav className={`sidebar${collapsed ? ' collapsed' : ''}`}>
+        <div className="nav-scroll">
+          {NAV_PERSONAL.map((sec) =>
+          <div className="nav-sec" key={sec.group}>
+              {!collapsed && <div className="nav-sec-title t-label-caps">{sec.group}</div>}
+              {/* renderItem 第二参是 disabled —— 不能直接 .map(renderItem)，index 会被当禁用位 */}
+              {sec.items.map((it) => renderItem(it))}
+            </div>
+          )}
+        </div>
+      </nav>);
+  }
+
   // 战略工作台：蒸馏 / 转换 / 日更（独立层，导航集为 NAV_STRATEGY）
   if (mode === 'strategy') {
     return (
@@ -223,11 +259,81 @@ function NotifDot() {
   return <span className="acct-dot mono">{unread > 99 ? '99+' : unread}</span>;
 }
 
+/* ============================================================
+   AcctMenu — 全站唯一的账户下拉（官网 Portal 与各工作台 TopBar 共用）。
+   为什么必须共用：头像菜单是「个人」的入口，无论从哪个页面点开，
+   看到的身份、消息、可去的工作台都应完全一致 —— 两套实现必然漂移。
+   props：onClose 收起；mode 当前层（在哪层就不再显示该层入口）；
+         onGoWorkbench / onGoStrategy 跳转回调（调用方各自实现路由）。
+   闸门：个人工作台无闸（每个用户都有）；管理 / 战略工作台按权限显示。
+   ============================================================ */
+function AcctMenu({ onClose, mode, onGoWorkbench, onGoStrategy }) {
+  const CU = window.currentUser ? currentUser() : { name: '·', identities: [] };
+  const ROLE_META = window.ROLE_META || {};
+  const canWorkbench = (CU.identities || []).some((i) => i.role === 'admin' || i.role === 'owner');
+  const topRM = ROLE_META[(CU.identities[0] || {}).role];
+  const goMe = () => { onClose && onClose(); window.__crumbNav && window.__crumbNav('me-home'); };
+  return (
+    <div className="tb-acct-menu" role="menu">
+      <div className="tb-acct-head">
+        <span className="tb-acct-ava">{(CU.name || '·')[0]}</span>
+        <span className="tb-acct-id">
+          <span className="tb-acct-name">{CU.name}</span>
+          <span className="tb-acct-role">{topRM
+            ? <><Icon name={topRM.icon} size={12} color={topRM.c} />{topRM.label}</>
+            : <><Icon name="id-card" size={12} color="var(--text-500)" />项目成员</>}</span>
+        </span>
+      </div>
+      <AcctMessages />
+      {/* 个人工作台：每个系统用户都有（无准入闸门）。我提出的需求 / 我承接的单据 /
+          通知与消息都自动流转到这里统一处理 —— 不必逐个项目去看。 */}
+      {mode !== 'personal' && (
+        <div className="tb-acct-group">
+          <button className="tb-acct-item tb-acct-wb" role="menuitem" title="进入个人工作台" onClick={goMe}>
+            <Icon name="circle-user-round" size={16} color="var(--blue-primary)" />
+            <span className="tb-acct-item-main"><span className="tb-acct-item-t">个人工作台</span></span>
+            <Icon name="arrow-right" size={15} color="var(--text-400)" />
+          </button>
+        </div>
+      )}
+      {/* 管理 / 战略工作台入口：仅对有准入权限者显示；已在该层则不重复出现。 */}
+      {canWorkbench && mode !== 'workbench' && (
+        <div className="tb-acct-group">
+          <button className="tb-acct-item tb-acct-wb" role="menuitem" title="进入管理工作台" onClick={() => { onClose && onClose(); onGoWorkbench && onGoWorkbench(); }}>
+            <Icon name="layout-dashboard" size={16} color="var(--blue-primary)" />
+            <span className="tb-acct-item-main"><span className="tb-acct-item-t">管理工作台</span></span>
+            <Icon name="arrow-right" size={15} color="var(--text-400)" />
+          </button>
+        </div>
+      )}
+      {canWorkbench && mode !== 'strategy' && (
+        <div className="tb-acct-group">
+          <button className="tb-acct-item tb-acct-wb" role="menuitem" title="进入战略工作台" onClick={() => { onClose && onClose(); onGoStrategy && onGoStrategy(); }}>
+            <Icon name="compass" size={16} color="var(--blue-primary)" />
+            <span className="tb-acct-item-main"><span className="tb-acct-item-t">战略工作台</span></span>
+            <Icon name="arrow-right" size={15} color="var(--text-400)" />
+          </button>
+        </div>
+      )}
+      {/* 「我的身份 / 我的角色」块已随线上平台删除：身份来自 UC 登录态、权限由后端返回，
+          头像卡首行已显示当前身份，菜单里不再单列。 */}
+      <div className="tb-acct-group">
+        <button className="tb-acct-item" role="menuitem" title="退出登录（演示）">
+          <Icon name="log-out" size={15} color="var(--text-500)" />
+          <span>退出登录</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
 /* AcctMessages — 个人消息中心，嵌在「用户头像」下拉里（消息属于用户个人，不在全平台单列）。
-   列表显简介（类型·模块 + 截断正文），点某条 → 同处内联展开详情；读完即已阅、未读递减、头像红点自动消失。 */
+   列表显简介（类型·模块 + 截断正文），点某条 → 同处内联展开详情；读完即已阅、未读递减、头像红点自动消失。
+   这里只是快捷弹层；全量台账在个人工作台「通知与消息」（me-inbox），底部有直达入口。 */
 function AcctMessages({ onNavigate }) {
   const [sel, setSel] = React.useState(null);
   const [, setTick] = React.useState(0);
+  const goInbox = () => { window.__crumbNav && window.__crumbNav('me-inbox'); };
   React.useEffect(() => { const h = () => setTick(t => t + 1); window.addEventListener('opn-notif', h); return () => window.removeEventListener('opn-notif', h); }, []);
   React.useEffect(() => { refreshIcons(); });
   const notifs = window.getNotifs ? window.getNotifs() : [];
@@ -378,65 +484,7 @@ function TopBar({ collapsed, onToggleNav, mode, onGoPortal, onGoWorkbench, onGoS
             onClick={() => setAcctOpen(o => !o)}
           >{(CU.name || '·')[0]}<NotifDot /></button>
 
-          {acctOpen && (
-            <div className="tb-acct-menu" role="menu">
-              <div className="tb-acct-head">
-                <span className="tb-acct-ava">{(CU.name || '·')[0]}</span>
-                <span className="tb-acct-id">
-                  <span className="tb-acct-name">{CU.name}</span>
-                  <span className="tb-acct-role">{topRM
-                    ? <><Icon name={topRM.icon} size={12} color={topRM.c} />{topRM.label}</>
-                    : <><Icon name="id-card" size={12} color="var(--text-500)" />项目成员</>}</span>
-                </span>
-              </div>
-              <AcctMessages />
-              {/* 管理工作台入口：仅对有准入权限者显示（平台管理者 / 项目集负责人）；已在工作台则不重复出现。 */}
-              {canWorkbench && mode !== 'workbench' && (
-                <div className="tb-acct-group">
-                  <button className="tb-acct-item tb-acct-wb" role="menuitem" title="进入管理工作台" onClick={() => { setAcctOpen(false); onGoWorkbench && onGoWorkbench(); }}>
-                    <Icon name="layout-dashboard" size={16} color="var(--blue-primary)" />
-                    <span className="tb-acct-item-main">
-                      <span className="tb-acct-item-t">管理工作台</span>
-                    </span>
-                    <Icon name="arrow-right" size={15} color="var(--text-400)" />
-                  </button>
-                </div>
-              )}
-              {/* 战略工作台入口：与管理工作台同闸（平台管理者 / 项目集负责人）；已在战略层则不重复出现。 */}
-              {canWorkbench && mode !== 'strategy' && (
-                <div className="tb-acct-group">
-                  <button className="tb-acct-item tb-acct-wb" role="menuitem" title="进入战略工作台" onClick={() => { setAcctOpen(false); onGoStrategy && onGoStrategy(); }}>
-                    <Icon name="compass" size={16} color="var(--blue-primary)" />
-                    <span className="tb-acct-item-main">
-                      <span className="tb-acct-item-t">战略工作台</span>
-                    </span>
-                    <Icon name="arrow-right" size={15} color="var(--text-400)" />
-                  </button>
-                </div>
-              )}
-              {/* 身份是「同时持有」的，只读展示，不提供切换：进入对应项目集即自动以该身份工作。 */}
-              <div className="tb-acct-group">
-                <div className="tb-acct-grouplabel"><Icon name="layers" size={12} color="var(--text-400)" />我的身份 · 同时持有 {CU.identities.length} 项</div>
-                {CU.identities.map((idn, i) => {
-                  const rm = ROLE_META[idn.role];
-                  return (
-                    <div key={i} className="tb-acct-idrow" role="listitem">
-                      <Icon name={rm.icon} size={14} color={rm.c} />
-                      <span className="tb-acct-idrow-t">{idLabel(idn)}</span>
-                      {!idn.pf && <span className="tb-acct-idrow-tag">全域</span>}
-                    </div>
-                  );
-                })}
-                <div className="tb-acct-idnote"><Icon name="info" size={11} color="var(--text-400)" />进入对应项目集即自动以该身份工作，无需切换。</div>
-              </div>
-              <div className="tb-acct-group">
-                <button className="tb-acct-item" role="menuitem" title="退出登录（演示）">
-                  <Icon name="log-out" size={15} color="var(--text-500)" />
-                  <span>退出登录</span>
-                </button>
-              </div>
-            </div>
-          )}
+          {acctOpen && <AcctMenu onClose={() => setAcctOpen(false)} mode={mode} onGoWorkbench={onGoWorkbench} onGoStrategy={onGoStrategy} />}
         </div>
       </div>
     </header>);
@@ -452,8 +500,9 @@ const CRUMB_ROUTE = {
   [WB_ROOT_LABEL]: 'home', '项目管理工作台': 'home', /* 旧 key 仅作兼容别名：历史 label 仍可点回 home */
   '项目总览': 'home', '项目列表': 'projects', '全部项目': 'projects',
   '战略意图识别': 'strategy', '管理者意图': 'mgr-intent', '管理者意图录入': 'mgr-intent',
-  '项目备选池': 'pool', '自动立项': 'charter', '介入工作台': 'awaiting', '意见分析池': 'opinion', '结项审批': 'closure', '算力总看板': 'cost-board', '发布履历': 'releases', '发布更新履历': 'releases',
-  'AI 员工': 'ai-staff', 'Skill 工作台': 'ai-staff', '价值观对齐': 'align', '知识库': 'knowledge', '经验资产库': 'knowledge', '规则治理': 'knowledge', '规则与留痕': 'knowledge', '留痕': 'trace', '发布履历维护': 'releases-admin', '项目集管理': 'portfolios', '权限': 'perm',
+  '个人工作台': 'me-home', '我的总览': 'me-home', '我提出的需求': 'me-reqs', '我承接的单据': 'me-claims', '通知与消息': 'me-inbox',
+  '项目备选池': 'pool', '自动立项': 'charter', '介入工作台': 'awaiting', '结项审批': 'closure', '算力总看板': 'cost-board', '发布履历': 'releases', '发布更新履历': 'releases',
+  'AI 员工': 'ai-staff', 'Skill 维护工作台': 'ai-staff', '价值观对齐': 'align', '知识库': 'knowledge', '经验资产库': 'knowledge', '规则治理': 'knowledge', '规则与留痕': 'knowledge', '留痕': 'trace', '发布履历维护': 'releases-admin', '项目集管理': 'portfolios', '权限': 'perm',
   /* 战略工作台（独立 mode='strategy' 层）：根「战略工作台」回落默认蒸馏工作台；四模块各自回各页。 */
   '战略工作台': 'strategy-distill', '会议纪要库': 'strategy-minutes', '蒸馏工作台': 'strategy-distill', '转换工作台': 'strategy-convert', '日更与版本': 'strategy-daily',
   '项目主页': 'p-home', '目标树': 'p-tree', '目标书': 'p-tree', '目标树 / 目标书': 'p-tree',
@@ -610,4 +659,4 @@ function AIWorkflow({ open, onClose, tasks = AI_TASKS }) {
 
 }
 
-Object.assign(window, { Sidebar, TopBar, NotifDot, AcctMessages, Breadcrumb, CommandPalette, AIWorkflow, AI_TASKS, SAMPLE_PROJECT, NAV_PORTFOLIO, NAV_STRATEGY, NAV_PROJECT_MOTHER, NAV_PROJECT_CHILD, navForScope });
+Object.assign(window, { NAV_PERSONAL, AcctMenu, Sidebar, TopBar, NotifDot, AcctMessages, Breadcrumb, CommandPalette, AIWorkflow, AI_TASKS, SAMPLE_PROJECT, NAV_PORTFOLIO, NAV_STRATEGY, NAV_PROJECT_MOTHER, NAV_PROJECT_CHILD, navForScope });

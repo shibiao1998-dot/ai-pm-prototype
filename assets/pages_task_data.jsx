@@ -75,7 +75,7 @@ class ApiClientError extends Error {
   const db = { tasks: clone(TASKS_SEED) };
 
   // 列表/详情裸 ProjectTask = 去掉 project_pid / writebacks（对齐 handlers.toProjectTask）
-  const toProjectTask = (t) => { const rest = { ...t }; delete rest.project_pid; delete rest.writebacks; return clone(rest); }; // 防 Babel-standalone 多脚本 _excluded 冲突：不用 rest 解构
+  const toProjectTask = (t) => { const rest = { ...t }; delete rest.project_pid; delete rest.writebacks; return clone(rest); } // 防 Babel-standalone 多脚本 _excluded 冲突：不用 rest 解构;
 
   // 周事务计数（对齐 handlers.taskCounts）
   function taskCounts(tasks) {

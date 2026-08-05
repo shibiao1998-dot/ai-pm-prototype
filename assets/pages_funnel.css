@@ -1,0 +1,473 @@
+/* ============================================================
+   需求漏斗池样式（pages_funnel.css）· 前缀 rf-
+   ------------------------------------------------------------
+   结构：漏斗头条 rf-funnel → 筛选条 rf-bar → 漏斗看板 rf-board
+        → 需求卡 rf-card → 定性抽屉 rf-dw → 投递弹层 rf-submit
+        → 母项目承接视图 rf-carry
+   ============================================================ */
+
+/* ---------- 筛选条 ---------- */
+.rf-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.rf-search{position:relative;flex:0 0 260px}
+.rf-search input{width:100%;height:32px;padding:0 10px 0 30px;border:1px solid var(--border-200);border-radius:var(--r-sm);background:var(--white);font:inherit;font-size:13px;color:var(--text-900)}
+.rf-search input:focus{outline:none;border-color:var(--blue-primary);box-shadow:var(--ring-focus)}
+/* 图标垂直居中不写死 top —— 写死会随图标尺寸 / 输入框高度变化而错位（曾差 2px）。
+   盒子显式给到图标尺寸并居中放置，避免 line-height 把外框压成 0 宽而只剩溢出的 svg。
+   left 与 input 的 padding-left(30px) 配对：图标占 9–23px，文字从 30px 起，视觉间距 7px。 */
+.rf-search .ic{position:absolute;left:9px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:14px;height:14px;pointer-events:none}
+.rf-search .ic svg{display:block}
+.rf-sel{height:32px;padding:0 8px;border:1px solid var(--border-200);border-radius:var(--r-sm);background:var(--white);font:inherit;font-size:13px;color:var(--text-700);cursor:pointer}
+.rf-sel:focus{outline:none;border-color:var(--blue-primary)}
+.rf-chip{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 10px;border:1px solid var(--border-200);border-radius:var(--r-sm);background:var(--white);font-size:12px;font-weight:500;color:var(--text-500);cursor:pointer;white-space:nowrap}
+.rf-chip[data-on="true"]{background:var(--warning-bg);border-color:var(--warning);color:var(--warning)}
+.rf-bar-note{font-size:12px;color:var(--text-400);margin-left:auto;display:flex;align-items:center;gap:5px}
+
+/* ---------- 刷新长任务 ---------- */
+.rf-refresh{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--blue-border);background:var(--blue-tint);border-radius:var(--r-md);margin-bottom:12px}
+.rf-refresh .sp{width:16px;height:16px;border:2px solid var(--blue-soft);border-top-color:var(--blue-primary);border-radius:50%;animation:ai-ring-spin .8s linear infinite;flex:0 0 16px}
+.rf-refresh-body{flex:1;min-width:0}
+.rf-refresh-step{font-size:13px;font-weight:600;color:var(--blue-deep)}
+.rf-refresh-sub{font-size:12px;color:var(--text-500)}
+.rf-refresh-el{font-family:var(--font-mono);font-size:12px;color:var(--text-500);white-space:nowrap}
+.rf-refresh[data-tone="done"]{border-color:var(--success);background:var(--success-bg)}
+.rf-refresh[data-tone="done"] .rf-refresh-step{color:var(--success)}
+.rf-refresh[data-tone="failed"]{border-color:var(--danger);background:var(--danger-bg)}
+.rf-refresh[data-tone="failed"] .rf-refresh-step{color:var(--danger)}
+
+/* ---------- 定性抽屉 ---------- */
+.rf-dw-sec{padding:14px 0;border-bottom:1px solid var(--divider)}
+.rf-dw-sec:last-child{border-bottom:none}
+.rf-dw-h{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;letter-spacing:.03em;color:var(--text-400);text-transform:uppercase;margin-bottom:9px}
+.rf-dw-body{font-size:14px;line-height:22px;color:var(--text-700);text-wrap:pretty}
+.rf-dw-body p{margin:0 0 8px}.rf-dw-body p:last-child{margin:0}
+.rf-dw-body ul,.rf-dw-body ol{margin:0 0 8px;padding-left:20px}
+.rf-dw-body a{color:var(--blue-primary)}
+.rf-dw-body a:hover{color:var(--blue-hover)}
+.rf-dw-empty{font-size:13px;color:var(--text-400);font-style:normal}
+.rf-kv{display:grid;grid-template-columns:88px 1fr;gap:6px 10px;font-size:13px}
+.rf-kv dt{color:var(--text-400);font-size:12px;padding-top:1px}
+.rf-kv dd{margin:0;color:var(--text-700);word-break:break-all}
+
+/* ---------- 徽标基线：rf-mini（枚举态）/ rf-flag（异常旗标） ----------
+   与全站 .tag 同一口径（12px / lh16 / 500 / 2-8 内边距 / r-xs / gap 4），
+   不另立一套字号——否则同一枚标签在抽屉头、卡片、列表里会呈现三种大小。
+   背景与前景由调用处按枚举内联给（RF_STAGES / RF_VERDICT / RF_TYPES），此处只管度量。
+   图标统一压到 13px 方框：各调用点历史上传了 10/11/12 三种 size，靠 CSS 收口，
+   避免逐处改 props 又漏掉新增调用点。 */
+.rf-mini,.rf-flag{display:inline-flex;align-items:center;gap:4px;font-family:var(--font-sans);font-size:12px;line-height:16px;font-weight:500;padding:2px 8px;border-radius:var(--r-xs);white-space:nowrap;vertical-align:middle}
+.rf-mini svg,.rf-flag svg{width:13px;height:13px;flex:none}
+/* 旗标默认中性底：新增 data-k 未配色时也不会裸奔 */
+.rf-flag{background:var(--neutral-bg);color:var(--text-500)}
+
+/* 定性结论卡 */
+.rf-q{border:1px solid var(--border-200);border-radius:var(--r-md);padding:11px 12px;display:flex;flex-direction:column;gap:8px;background:var(--canvas)}
+.rf-q-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.rf-q-why{font-size:13px;line-height:20px;color:var(--text-700)}
+.rf-conf{display:flex;align-items:center;gap:6px;font-size:12px;line-height:16px;color:var(--text-500);margin-left:auto}
+.rf-conf-bar{width:52px;height:4px;border-radius:2px;background:var(--divider);overflow:hidden}
+.rf-conf-bar i{display:block;height:100%;border-radius:2px}
+.rf-ask{border-left:2px solid var(--warning);background:var(--warning-bg);padding:8px 10px;border-radius:0 var(--r-sm) var(--r-sm) 0;font-size:13px;line-height:20px;color:var(--text-700)}
+
+/* 三级归属链（抽屉内竖排，每层带依据） */
+.rf-chain{display:flex;flex-direction:column;gap:0}
+.rf-hop{display:grid;grid-template-columns:20px 1fr;gap:10px}
+.rf-hop-rail{display:flex;flex-direction:column;align-items:center}
+.rf-hop-dot{width:11px;height:11px;border-radius:50%;border:2px solid var(--white);box-shadow:0 0 0 1.5px currentColor;margin-top:5px;flex:0 0 11px}
+.rf-hop-line{flex:1;width:2px;background:var(--divider);margin:4px 0}
+.rf-hop:last-child .rf-hop-line{display:none}
+.rf-hop-body{padding-bottom:13px;min-width:0}
+.rf-hop-lv{font-size:11px;font-weight:600;color:var(--text-400);letter-spacing:.03em}
+.rf-hop-n{font-size:14px;font-weight:600;color:var(--text-900);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rf-hop-why{font-size:12px;line-height:19px;color:var(--text-500);margin-top:3px;text-wrap:pretty}
+.rf-hop-pending{font-size:13px;color:var(--text-400)}
+.rf-hop[data-pending="true"] .rf-hop-dot{box-shadow:0 0 0 1.5px var(--border-300);background:var(--white);color:var(--border-300)}
+
+/* 阶段流转时间线 */
+.rf-tl{display:flex;flex-direction:column;gap:0}
+.rf-tl-i{display:grid;grid-template-columns:16px 1fr;gap:10px}
+.rf-tl-rail{display:flex;flex-direction:column;align-items:center}
+.rf-tl-dot{width:8px;height:8px;border-radius:50%;margin-top:6px;flex:0 0 8px}
+.rf-tl-line{flex:1;width:1px;background:var(--border-200);margin:3px 0}
+.rf-tl-i:last-child .rf-tl-line{display:none}
+.rf-tl-body{padding-bottom:12px;min-width:0}
+.rf-tl-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rf-tl-s{font-size:13px;font-weight:600;color:var(--text-900)}
+.rf-tl-at{font-family:var(--font-mono);font-size:11px;color:var(--text-400)}
+.rf-tl-note{font-size:12px;line-height:19px;color:var(--text-500);margin-top:2px;text-wrap:pretty}
+.rf-tl-by{font-size:11px;color:var(--ai);display:inline-flex;align-items:center;gap:3px}
+
+/* 抽屉底部：AI 推进（不是人工处置） */
+.rf-adv{display:flex;align-items:center;gap:10px;width:100%}
+.rf-adv-hint{font-size:12px;color:var(--text-500);flex:1;text-wrap:pretty}
+
+/* ---------- 投递弹层 ---------- */
+.rf-mask{position:fixed;inset:0;background:rgba(16,24,40,.42);backdrop-filter:blur(2px);z-index:80;display:flex;align-items:center;justify-content:center;padding:24px;animation:rf-fade var(--dur-base) var(--ease-out) both}
+@keyframes rf-fade{from{opacity:0}to{opacity:1}}
+.rf-submit{width:100%;max-width:560px;background:var(--white);border-radius:var(--r-lg);box-shadow:var(--shadow-lg);display:flex;flex-direction:column;max-height:100%;overflow:hidden;animation:rf-pop var(--dur-slow) var(--ease-out) both}
+@keyframes rf-pop{from{transform:translateY(12px) scale(.985);opacity:0}to{transform:none;opacity:1}}
+.rf-submit-h{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--divider)}
+.rf-submit-h .ico{width:32px;height:32px;border-radius:var(--r-md);background:var(--blue-tint);display:grid;place-items:center;flex:0 0 32px}
+.rf-submit-b{padding:16px 18px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+.rf-submit-f{padding:12px 18px;border-top:1px solid var(--divider);display:flex;align-items:center;gap:10px;background:var(--canvas)}
+.rf-fld{display:flex;flex-direction:column;gap:5px}
+.rf-fld label{font-size:12px;font-weight:600;color:var(--text-700);display:flex;align-items:center;gap:5px}
+.rf-fld input,.rf-fld textarea{border:1px solid var(--border-200);border-radius:var(--r-sm);padding:8px 10px;font:inherit;font-size:14px;color:var(--text-900);background:var(--white);resize:vertical}
+.rf-fld input:focus,.rf-fld textarea:focus{outline:none;border-color:var(--blue-primary);box-shadow:var(--ring-focus)}
+.rf-fld .hint{font-size:11px;color:var(--text-400);text-wrap:pretty}
+.rf-pf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.rf-pf{display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid var(--border-200);border-radius:var(--r-sm);background:var(--white);cursor:pointer;font-size:13px;color:var(--text-700);text-align:left}
+.rf-pf[data-on="true"]{border-color:var(--blue-primary);background:var(--blue-tint);color:var(--blue-deep);font-weight:600}
+.rf-pf .d{width:8px;height:8px;border-radius:50%;flex:0 0 8px}
+
+/* 投递后的 AI 定性动画（让「AI 在判」这件事可见） */
+.rf-run{display:flex;flex-direction:column;gap:10px;padding:6px 0}
+.rf-run-i{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--text-500);opacity:.4;transition:opacity var(--dur-base)}
+.rf-run-i[data-on="true"]{opacity:1;color:var(--text-900);font-weight:500}
+.rf-run-i .sp{width:14px;height:14px;border:2px solid var(--blue-soft);border-top-color:var(--blue-primary);border-radius:50%;animation:ai-ring-spin .8s linear infinite;flex:0 0 14px}
+.rf-run-res{border:1px solid var(--blue-border);background:var(--blue-tint);border-radius:var(--r-md);padding:12px;display:flex;flex-direction:column;gap:8px}
+
+/* ---------- 母项目承接视图（规划工作台内嵌） ---------- */
+.rf-carry{display:flex;flex-direction:column;gap:10px}
+.rf-carry-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:11px 12px;border:1px solid var(--border-200);border-radius:var(--r-md);background:var(--white);cursor:pointer;transition:border-color var(--dur-fast),box-shadow var(--dur-fast)}
+.rf-carry-row:hover{border-color:var(--blue-border);box-shadow:var(--shadow-xs)}
+.rf-carry-t{font-size:14px;font-weight:600;color:var(--text-900);text-wrap:pretty}
+.rf-carry-sub{font-size:12px;color:var(--text-500);margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rf-carry-goal{font-size:12px;color:var(--blue-primary);display:inline-flex;align-items:center;gap:4px}
+.rf-carry-grp{font-size:12px;font-weight:600;color:var(--text-400);letter-spacing:.03em;padding-top:4px}
+
+/* ============================================================
+   提交需求表单（结构化）· rf-submit-wide / rf-sec / rf-fld-2 / rf-me / rf-att
+   + 归属方向选择器 rf-tp-*（复用 st-pf-* 视觉，仅加搜索行与分组头）
+   ============================================================ */
+.rf-submit-wide{max-width:700px}
+.rf-filled{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 7px;border-radius:var(--r-full);background:var(--neutral-bg);color:var(--text-500);white-space:nowrap}
+.rf-filled[data-ok="true"]{background:var(--success-bg);color:var(--success)}
+.rf-sec{display:flex;flex-direction:column;gap:12px}
+.rf-sec+.rf-sec{padding-top:14px;border-top:1px solid var(--divider)}
+.rf-sec-h{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--text-900)}
+.rf-sec-h .i{font-family:var(--font-mono);font-size:11px;font-weight:600;color:var(--blue-primary);background:var(--blue-tint);border-radius:var(--r-xs);padding:1px 5px}
+.rf-sec-h .opt{font-size:11px;font-weight:500;color:var(--text-400);background:var(--neutral-bg);border-radius:var(--r-xs);padding:1px 6px}
+.rf-fld-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:620px){.rf-fld-2{grid-template-columns:1fr}}
+
+/* 需求方：默认读当前登录用户 */
+.rf-me{display:flex;align-items:center;gap:7px;height:36px;padding:0 10px;border:1px solid var(--border-200);border-radius:var(--r-sm);background:var(--canvas);min-width:0}
+.rf-me .av{width:22px;height:22px;border-radius:50%;background:var(--blue-primary);color:#fff;font-size:11px;font-weight:600;display:grid;place-items:center;flex:0 0 22px}
+.rf-me .n{font-size:13px;font-weight:600;color:var(--text-900);white-space:nowrap}
+.rf-me .t{font-size:11px;color:var(--text-500);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rf-me-alt{margin-left:auto;border:none;background:transparent;font:inherit;font-size:11px;color:var(--blue-primary);cursor:pointer;white-space:nowrap;flex:none;padding:0}
+.rf-me-alt:hover{color:var(--blue-hover);text-decoration:underline}
+.rf-me-edit{display:flex;align-items:center;gap:8px}
+.rf-me-edit input{flex:1;min-width:0}
+.rf-ro{display:flex;align-items:center;gap:6px;height:36px;padding:0 10px;border:1px solid var(--border-200);border-radius:var(--r-sm);background:var(--canvas);font-size:13px;color:var(--text-700);font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.rf-ro .s{margin-left:auto;font-family:var(--font-sans);font-size:11px;color:var(--text-400);white-space:nowrap}
+
+/* 附件与链接 */
+.rf-att{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rf-att-i{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:3px 6px 3px 7px;border:1px solid var(--border-200);border-radius:var(--r-sm);background:var(--white);font-size:12px;color:var(--text-700)}
+.rf-att-i .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}
+.rf-att-i .s{font-size:11px;color:var(--text-400)}
+.rf-att-i button{border:none;background:transparent;padding:0;display:grid;place-items:center;cursor:pointer;flex:none}
+.rf-att-add{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border:1px dashed var(--border-300);border-radius:var(--r-sm);background:var(--white);font:inherit;font-size:12px;color:var(--text-500);cursor:pointer}
+.rf-att-add:hover{border-color:var(--blue-primary);color:var(--blue-primary)}
+.rf-link-row{display:flex;gap:8px;margin-top:8px}
+.rf-link-row input{flex:1;min-width:0;border:1px solid var(--border-200);border-radius:var(--r-sm);padding:0 10px;height:32px;font:inherit;font-size:13px;color:var(--text-900);background:var(--white)}
+.rf-link-row input:focus{outline:none;border-color:var(--blue-primary);box-shadow:var(--ring-focus)}
+
+/* 「提给哪个项目」级联选择器：搜索行 + 三列联动（项目集 → 母项目 → 子项目）。
+   复用 st-pf-* 的外壳与选项样式，只加搜索行、列容器与列头。 */
+.rf-tp-menu{min-width:520px;max-width:calc(100vw - 80px);max-height:300px;display:flex;flex-direction:column}
+/* 「提给哪个项目」是表单最后一个字段，向下展开必被对话框滚动容器裁掉 ——
+   组件在打开时量一次触发器位置，位于容器下半部就翻转向上（data-up）。 */
+.rf-tp-menu[data-up="true"]{top:auto;bottom:calc(100% + 7px)}
+.rf-tp-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:0;flex:1;min-height:0}
+.rf-tp-col{display:flex;flex-direction:column;min-width:0;max-height:170px;overflow-y:auto;border-left:1px solid var(--divider)}
+.rf-tp-col:first-child{border-left:none}
+.rf-tp-colh{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:5px;padding:7px 10px 5px;background:var(--white);font-size:11px;font-weight:600;letter-spacing:.03em;color:var(--text-400)}
+.rf-tp-col .st-pf-opt{padding:7px 10px}
+.rf-tp-col .st-pf-opt-name{font-size:13px}
+.rf-tp-col .st-pf-opt-sub{font-size:11px}
+.rf-tp-col[data-empty="true"]{align-items:center;justify-content:flex-start}
+.rf-tp-none{padding:14px 10px;font-size:12px;color:var(--text-400);text-align:center;text-wrap:pretty}
+/* 已选路径条：让「选到了哪一层」一眼可见 */
+.rf-tp-path{flex:none;display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:7px 11px;border-top:1px solid var(--divider);background:var(--canvas);font-size:12px;color:var(--text-500)}
+.rf-tp-path b{color:var(--text-900);font-weight:600}
+.rf-tp-path .ar{color:var(--text-400)}
+.rf-tp-flat{flex:1;min-height:0;overflow-y:auto}
+.rf-tp-search{flex:none;position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:6px;padding:8px 10px;background:var(--white);border-bottom:1px solid var(--divider)}
+.rf-tp-search input{flex:1;min-width:0;border:none;background:transparent;font:inherit;font-size:13px;color:var(--text-900);padding:0}
+.rf-tp-search input:focus{outline:none}
+.rf-tp-grp{display:flex;align-items:center;gap:5px;padding:7px 12px 3px;font-size:11px;font-weight:600;letter-spacing:.03em;color:var(--text-400)}
+
+/* 详情抽屉：结构化正文三段 + 附件 */
+.rf-dt{display:grid;grid-template-columns:76px 1fr;gap:8px 12px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--border-200)}
+.rf-dt dt{font-size:12px;font-weight:600;color:var(--text-400);padding-top:1px}
+.rf-dt dd{margin:0;font-size:13px;line-height:20px;color:var(--text-700);text-wrap:pretty}
+.rf-dw-att{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.rf-dw-att a,.rf-dw-att span.rf-att-i{text-decoration:none}
+
+/* 必填红点（取代「*」与「（可不填）」字样）：只标必填，非必填不加任何字样 */
+.rf-fld>label{display:flex;align-items:center;gap:0}
+.rf-req{width:5px;height:5px;border-radius:50%;background:var(--danger);flex:none;margin-right:6px}
+/* HelpTip 沿用组件本体的即入即出（hover 进入即显、离开即消失），本表单不再加悬停延迟 */
+.rf-submit-h .t-h3{display:flex;align-items:center}
+/* 分节改为细分隔线，不再有编号标题 */
+.rf-sec+.rf-sec{margin-top:2px}
+
+/* ============================================================
+   项目内需求池（评审修正后）：优先级列表 + 阶段筛选带 + 判定/影响单/联动
+   ============================================================ */
+
+/* 阶段筛选带 */
+.rf-sbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px;background:var(--white);border:1px solid var(--border-200);border-radius:var(--r-md);margin-bottom:12px}
+.rf-sbar-i{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border:none;background:transparent;border-radius:var(--r-sm);font:inherit;font-size:13px;color:var(--text-700);cursor:pointer;white-space:nowrap}
+.rf-sbar-i:hover{background:var(--divider)}
+.rf-sbar-i[data-on="true"]{background:var(--blue-tint);color:var(--blue-deep);font-weight:600;box-shadow:inset 0 0 0 1px var(--blue-border)}
+.rf-sbar-i[data-muted="true"]{color:var(--text-400)}
+.rf-sbar-i b{font-size:12px;font-weight:600;color:var(--text-500)}
+.rf-sbar-i[data-on="true"] b{color:var(--blue-primary)}
+.rf-sbar-i .d{width:6px;height:6px;border-radius:50%;flex:none}
+.rf-sbar-sep{width:1px;height:18px;background:var(--border-200);margin:0 2px}
+
+/* 优先级徽标 */
+.rf-pri{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 7px;border-radius:var(--r-sm);white-space:nowrap;flex:none}
+.rf-pri b{font-family:var(--font-mono);font-size:12px}
+.rf-pri[data-none="true"]{background:var(--divider);color:var(--text-400)}
+
+/* 优先级列表 */
+.rf-list{display:flex;flex-direction:column;gap:8px}
+.rf-row{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;width:100%;text-align:left;padding:12px 14px;background:var(--white);border:1px solid var(--border-200);border-radius:var(--r-md);cursor:pointer;transition:border-color var(--dur-fast),box-shadow var(--dur-fast);animation:enter-up var(--dur-base) var(--ease-out) both}
+.rf-row:hover{border-color:var(--blue-border);box-shadow:var(--shadow-sm)}
+.rf-row>.rf-pri{margin-top:1px}
+.rf-row-main{min-width:0;display:flex;flex-direction:column;gap:5px}
+.rf-row-t{font-size:14px;font-weight:600;color:var(--text-900);text-wrap:pretty}
+/* 摘要单行截断：用 text-overflow 而非 line-clamp —— 后者在 flex item 上失效后会无省略号硬切 */
+.rf-row-d{font-size:12px;line-height:18px;color:var(--text-500);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rf-row-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.rf-row-goal{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--blue-primary)}
+.rf-row-right{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none}
+.rf-row-who{font-size:12px;color:var(--text-700);white-space:nowrap}
+.rf-row-when{font-size:11px;color:var(--text-400);white-space:nowrap}
+.rf-flag[data-k="stop"]{background:var(--danger-bg);color:var(--danger)}
+.rf-flag[data-k="ask"]{background:var(--ai-soft);color:var(--ai)}
+.rf-flag[data-k="run"]{background:var(--warning-bg);color:var(--warning)}
+
+/* 「你提的需求需要你确认」条：提出人的个人待办，不是项目池的内容 */
+
+/* 四条边界判据 */
+.rf-bnd{display:flex;flex-direction:column;gap:5px;padding-top:4px}
+.rf-bnd-i{display:grid;grid-template-columns:14px 66px 1fr;gap:7px;align-items:start;font-size:12px;line-height:18px}
+.rf-bnd-i .k{font-weight:600;color:var(--text-700)}
+.rf-bnd-i .w{color:var(--text-500);text-wrap:pretty}
+.rf-bnd-i[data-pass="false"] .k{color:var(--danger)}
+.rf-priwhy{display:flex;gap:7px;align-items:start;font-size:12px;line-height:19px;color:var(--text-700);padding-top:2px;text-wrap:pretty}
+.rf-ask[data-k="reroute"]{border-left-color:var(--blue-primary);background:var(--blue-tint)}
+
+/* 承接影响单 */
+.rf-imp{border:1px solid var(--border-200);border-radius:var(--r-md);padding:11px 12px;background:var(--canvas);display:flex;flex-direction:column;gap:9px}
+.rf-imp-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rf-imp-goal{display:inline-flex;align-items:center;gap:5px;border:none;background:transparent;padding:0;font:inherit;font-size:13px;font-weight:600;color:var(--text-900);cursor:pointer}
+.rf-imp-goal:hover{color:var(--blue-primary)}
+.rf-imp-why{font-size:12px;line-height:19px;color:var(--text-500);text-wrap:pretty}
+.rf-diff{display:flex;flex-direction:column;gap:6px}
+.rf-diff-i{display:grid;grid-template-columns:52px 1fr;gap:9px;font-size:12px;line-height:19px;padding:7px 9px;border-radius:var(--r-sm)}
+.rf-diff-i[data-k="before"]{background:var(--white);border:1px solid var(--border-200)}
+.rf-diff-i[data-k="after"]{background:var(--warning-bg);border:1px solid var(--warning)}
+.rf-diff-i .k{font-size:11px;font-weight:600;color:var(--text-400)}
+.rf-diff-i[data-k="after"] .k{color:var(--warning)}
+.rf-diff-i .v{color:var(--text-700);text-wrap:pretty}
+.rf-diff-i .v strong{color:var(--text-900)}
+
+/* 子项目联动 */
+.rf-cas{margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.rf-cas-h{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--warning)}
+.rf-cas-g{border:1px solid var(--border-200);border-radius:var(--r-md);overflow:hidden}
+.rf-cas-child{display:flex;align-items:center;gap:7px;width:100%;text-align:left;padding:8px 11px;background:var(--divider);border:none;border-bottom:1px solid var(--border-200);font:inherit;font-size:13px;font-weight:600;color:var(--text-900);cursor:pointer}
+.rf-cas-child:hover{background:var(--blue-tint)}
+.rf-cas-child .mono{font-size:11px;font-weight:500;color:var(--text-400);margin-left:auto}
+.rf-cas-t{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:9px 11px;border-top:1px solid var(--divider)}
+.rf-cas-t:first-of-type{border-top:none}
+.rf-cas-t[data-danger="true"]{background:var(--danger-bg)}
+.rf-cas-t .tt{font-size:13px;font-weight:500;color:var(--text-900)}
+.rf-cas-t .id{font-size:11px;color:var(--text-400)}
+.rf-cas-t .ex{display:inline-flex;align-items:center;gap:3px;font-size:11px;color:var(--text-500)}
+.rf-cas-t .rs{flex:0 0 100%;font-size:12px;line-height:18px;color:var(--text-500);text-wrap:pretty}
+.rf-cas-t[data-danger="true"] .rs{color:var(--text-700)}
+/* 每条联动的溯源入口 */
+.rf-cas-go{display:inline-flex;align-items:center;gap:3px;margin-left:auto;border:none;background:transparent;padding:0;font:inherit;font-size:11px;color:var(--blue-primary);cursor:pointer;white-space:nowrap}
+.rf-cas-go:hover{text-decoration:underline;text-underline-offset:2px}
+/* 联动明细（改了哪 / 停了什么 / 新增的做什么） */
+.rf-cas-d{flex:0 0 100%;display:flex;flex-direction:column;gap:4px;background:var(--white);border:1px solid var(--divider);border-radius:var(--r-sm);padding:7px 9px}
+.rf-cas-t[data-danger="true"] .rf-cas-d{border-color:oklch(0.9 0.05 25)}
+.rf-cas-d-k{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--text-500)}
+.rf-cas-d-row{display:grid;grid-template-columns:58px 1fr;gap:8px;font-size:12px;line-height:18px;color:var(--text-700);text-wrap:pretty}
+.rf-cas-d-row em{font-style:normal;font-size:11px;font-weight:600;color:var(--text-400);white-space:nowrap}
+.rf-cas-d-row[data-k="after"]{color:var(--text-900)}
+.rf-cas-d-row[data-k="after"] em{color:var(--warning)}
+
+/* 已排期：承接目标 + 事务 */
+.rf-plan{display:flex;flex-direction:column;gap:6px}
+.rf-plan-goal{display:flex;align-items:center;gap:6px;width:100%;text-align:left;padding:9px 11px;background:var(--blue-tint);border:1px solid var(--blue-border);border-radius:var(--r-sm);font:inherit;font-size:13px;font-weight:600;color:var(--text-900);cursor:pointer}
+.rf-plan-t{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 11px;background:var(--white);border:1px solid var(--border-200);border-radius:var(--r-sm);font:inherit;cursor:pointer}
+.rf-plan-t:hover{border-color:var(--blue-border)}
+.rf-plan-t .id{font-size:11px;color:var(--text-400);flex:none}
+.rf-plan-t .tt{flex:1;min-width:0;font-size:13px;color:var(--text-900)}
+.rf-plan-t .ex{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--ai);flex:none}
+.rf-plan-t .ex[data-h="true"]{color:var(--success)}
+
+/* 澄清抽屉 */
+.rf-cl-hint{display:flex;gap:7px;align-items:start;font-size:13px;line-height:20px;color:var(--text-700);padding:9px 11px;background:var(--ai-soft);border-radius:var(--r-sm);text-wrap:pretty}
+.rf-cl-opts{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.rf-cl-opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 12px;background:var(--white);border:1px solid var(--border-200);border-radius:var(--r-md);cursor:pointer;font:inherit}
+.rf-cl-opt:hover{border-color:var(--blue-border)}
+.rf-cl-opt[data-on="true"]{border-color:var(--blue-primary);background:var(--blue-tint)}
+.rf-cl-opt-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.rf-cl-opt-main .n{font-size:14px;font-weight:600;color:var(--text-900)}
+.rf-cl-opt-main .w{font-size:12px;line-height:18px;color:var(--text-500);text-wrap:pretty}
+
+/* ---------- 澄清抽屉：完整表单回显 + AI 卡住项标注 ---------- */
+.rf-cl-done{display:flex;align-items:center;gap:5px;margin-top:8px;font-size:12px;color:var(--success)}
+.rf-cl-form{display:flex;flex-direction:column;border:1px solid var(--border-200);border-radius:var(--r-md);overflow:hidden}
+.rf-cl-row{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;padding:9px 12px;background:var(--white)}
+.rf-cl-row+.rf-cl-row{border-top:1px solid var(--divider)}
+.rf-cl-row>.k{font-size:12px;color:var(--text-500);display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.rf-cl-row>.v{font-size:13px;line-height:20px;color:var(--text-700);text-wrap:pretty;min-width:0}
+.rf-cl-row[data-empty="true"]>.v{color:var(--text-400)}
+/* AI 卡住的那一项：整行提亮，让提出人一眼知道该补哪儿 */
+.rf-cl-row[data-gap="true"]{background:var(--ai-soft)}
+.rf-cl-row[data-gap="true"]>.k{color:var(--text-700);font-weight:600}
+.rf-cl-row>.k>.tag{font-size:10px;font-weight:600;color:#fff;background:var(--ai);border-radius:var(--r-xs);padding:1px 5px;white-space:nowrap}
+
+/* 提出人不可达（匿名投递）：与「等提出人回话」区分开——它永远等不到 */
+.rf-flag[data-k="unreach"]{background:var(--neutral-bg);color:var(--text-500)}
+
+.rf-flag[data-k="ai"]{background:var(--ai-soft);color:var(--ai)}
+/* 已人工改判：用警示色而不是危险色 —— 它不是错误，是「AI 结论被人改过」这个事实 */
+.rf-flag[data-k="ov"]{background:var(--warning-bg);color:var(--warning)}
+
+/* ---------- 人工改判 ----------
+   横幅摆在抽屉最顶：后面所有 AI 判据都要在「已被改判」这个前提下读。 */
+.rf-ov-bn{background:var(--warning-bg);border:1px solid oklch(0.88 0.07 75);border-radius:var(--r-lg);padding:11px 13px 12px;margin-bottom:16px}
+.rf-ov-bn-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;color:var(--text-700)}
+.rf-ov-bn-h b{font-weight:600;color:var(--text-900)}
+.rf-ov-bn-at{margin-left:auto;color:var(--text-500)}
+.rf-ov-bn-why{margin:6px 0 0;font-size:13px;line-height:20px;color:var(--text-900);text-wrap:pretty}
+.rf-ov-bn-ai{display:flex;align-items:flex-start;gap:5px;margin:7px 0 0;font-size:12px;line-height:18px;color:var(--text-500);text-wrap:pretty}
+.rf-ov-bn-undo{display:inline-flex;align-items:center;gap:5px;margin-top:9px;border:none;background:transparent;padding:0;font:inherit;font-size:12px;color:var(--text-700);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.rf-ov-bn-undo:hover{color:var(--text-900)}
+/* 改判抽屉：AI 现在的结论一行摆开 */
+.rf-ov-cur{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-bottom:8px}
+.rf-ov-sum{margin:0 0 10px;font-size:13px;line-height:20px;color:var(--text-700);text-wrap:pretty}
+.rf-cl-opt .n{display:inline-flex;align-items:center;gap:6px}
+/* 派发给子项目：母项目规划的最后一步 */
+.rf-plan-exec{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:9px 11px;background:var(--neutral-bg);border-radius:var(--r-md);font-size:13px;color:var(--text-700);margin-bottom:8px}
+.rf-plan-exec b{font-weight:600;color:var(--text-900)}
+.rf-plan-exec-w{flex-basis:100%;font-size:11px;color:var(--text-500)}
+
+/* ---------- 定性流程条（听懂 → 查重 → 找归属 → 出结论）----------
+   四步等宽铺开：走完的打勾变实，当前步高亮，未到的置灰。
+   连接线用 ::before 画在圆点左侧，首个不画。 */
+.rf-qs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:2px 0 10px}
+.rf-qs-i{position:relative;display:flex;flex-direction:column;gap:3px;padding:0 8px 0 0;min-width:0}
+.rf-qs-i::before{content:"";position:absolute;left:-8px;top:9px;width:calc(100% - 12px);height:1px;background:var(--border-200)}
+.rf-qs-i:first-child::before{display:none}
+.rf-qs-d{width:19px;height:19px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--divider);color:var(--text-400);position:relative;z-index:1;flex:none}
+.rf-qs-t{font-size:12px;font-weight:600;color:var(--text-400)}
+.rf-qs-w{font-size:11px;line-height:15px;color:var(--text-400);text-wrap:pretty}
+.rf-qs-i[data-s="done"] .rf-qs-d{background:var(--success-bg);color:var(--success)}
+.rf-qs-i[data-s="done"] .rf-qs-t{color:var(--text-700)}
+.rf-qs-i[data-s="cur"] .rf-qs-d{background:var(--ai);color:#fff;box-shadow:0 0 0 3px var(--ai-soft)}
+.rf-qs-i[data-s="cur"] .rf-qs-t{color:var(--ai)}
+.rf-qs-i[data-s="cur"] .rf-qs-w{color:var(--text-700)}
+.rf-qs[data-tone="closed"] .rf-qs-i[data-s="done"] .rf-qs-d{background:var(--divider);color:var(--text-400)}
+/* 直通进度条：同一视觉，三步等宽 */
+.rf-qs-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* 提交表单的通道选择：复用 rf-cl-opt，补一个小标签 */
+.rf-mode-opts .rf-cl-opt .n{display:inline-flex;align-items:center;gap:6px}
+.rf-mode-tag{font-style:normal;font-size:10px;font-weight:600;color:var(--text-500);background:var(--divider);border-radius:var(--r-xs);padding:1px 5px}
+.rf-mode-tag[data-w="true"]{color:var(--warning);background:var(--warning-bg)}
+
+/* ---------- 定性对话（AI ⇄ 提出人）----------
+   不做聊天气泡的左右分栏：这是一条问答留档，读的顺序比「谁说的」更重要，
+   所以统一左对齐，靠头像与底色区分角色。 */
+.rf-dlg{display:flex;flex-direction:column;gap:10px}
+.rf-dlg-t{display:grid;grid-template-columns:24px minmax(0,1fr);gap:9px;align-items:start}
+.rf-dlg-av{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--neutral-bg);flex:none}
+.rf-dlg-t[data-r="ai"] .rf-dlg-av{background:var(--ai-soft)}
+.rf-dlg-b{min-width:0;background:var(--canvas);border:1px solid var(--border-200);border-radius:var(--r-md);padding:8px 11px 9px}
+.rf-dlg-t[data-r="ai"] .rf-dlg-b{background:var(--ai-soft);border-color:transparent}
+.rf-dlg-m{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:600;color:var(--text-700);margin-bottom:3px}
+.rf-dlg-step{font-style:normal;font-weight:500;color:var(--ai);background:var(--white);border-radius:var(--r-xs);padding:0 5px}
+.rf-dlg-at{margin-left:auto;font-weight:400;color:var(--text-400)}
+.rf-dlg-x{margin:0;font-size:13px;line-height:20px;color:var(--text-900);text-wrap:pretty}
+
+/* ---------- 我的需求（提出人视角）----------
+   定性期的意图只活在这里 —— 没有任何管理队列收着它们。 */
+.rf-my-g{margin-bottom:22px}
+.rf-my-gh{display:flex;align-items:baseline;gap:8px;margin-bottom:9px}
+.rf-my-gt{font-size:13px;font-weight:600;color:var(--text-900)}
+.rf-my-gn{font-size:12px;font-weight:600;color:var(--text-500);background:var(--divider);border-radius:var(--r-full);padding:1px 7px}
+.rf-my-gw{font-size:12px;color:var(--text-500)}
+.rf-my-list{display:flex;flex-direction:column;gap:10px}
+.rf-my-c{background:var(--white);border:1px solid var(--border-200);border-radius:var(--r-lg);padding:14px 16px 15px}
+.rf-my-c[data-k="ask"]{border-color:var(--ai);box-shadow:0 0 0 3px var(--ai-soft)}
+.rf-my-c[data-k="closed"]{background:var(--canvas)}
+.rf-my-top{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+.rf-my-t{flex:1;min-width:0;font-size:14px;font-weight:600;color:var(--text-900);line-height:20px;text-wrap:pretty}
+.rf-my-c[data-k="closed"] .rf-my-t{color:var(--text-700)}
+.rf-my-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:11px;color:var(--text-400);margin-top:2px}
+.rf-my-say{display:flex;gap:8px;align-items:flex-start;background:var(--ai-soft);border-radius:var(--r-md);padding:9px 11px;font-size:13px;line-height:19px;color:var(--text-900);text-wrap:pretty}
+.rf-my-say[data-tone="quiet"]{background:var(--canvas);color:var(--text-700)}
+.rf-my-c[data-k="closed"] .rf-my-say{background:var(--neutral-bg);color:var(--text-700)}
+.rf-cl-hint[data-tone="quiet"]{background:var(--neutral-bg);color:var(--text-700)}
+.rf-my-act{display:flex;align-items:center;gap:10px;margin-top:10px}
+.rf-my-act-w{font-size:11px;color:var(--text-500)}
+.rf-my-where{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--text-700)}
+.rf-my-where b{font-weight:600}
+
+/* 抽屉里的级联菜单：三列 min-width 之和会超出抽屉，故在抽屉内改为跟随容器宽度并允许列压缩 */
+.drawer-body .rf-tp-menu{left:0;right:0;min-width:0;width:auto}
+.drawer-body .rf-tp-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.drawer-body .rf-tp-col{min-width:0}
+
+/* ============================================================
+   视图切换 + 泳道视图（rf-view / rf-lanes）
+   ============================================================ */
+/* 视图切换：直接用全站分段控件 .seg / .seg-btn（pages.css），此处只补两件事——
+   ① 让按钮容得下图标；② 高度对齐同排的 sm 按钮（padding 6+16+6+2border = 30px）。 */
+.rf-seg{padding:2px;gap:2px}
+.rf-seg .seg-btn{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;white-space:nowrap}
+.rf-seg .seg-btn svg{width:13px;height:13px;flex:none}
+/* 页头内分隔：把「看法」（视图）与「动作」（提交 / 刷新）分开，避免读成同一组 */
+.rf-head-div{width:1px;height:20px;background:var(--border-200);flex:none}
+
+/* 泳道容器：横向排列、可横滚；列高统一由视口余量决定，各列内部独立滚动 */
+.rf-lanes{display:flex;gap:12px;align-items:stretch;overflow-x:auto;padding-bottom:8px}
+.rf-lane{flex:1 1 0;min-width:200px;min-height:240px;background:var(--white);border:1px solid var(--border-200);border-radius:var(--r-lg);display:flex;flex-direction:column;max-height:calc(100vh - 330px)}
+/* 终态列（不做 / 已并入）压低视觉权重——它们不是待办 */
+.rf-lane[data-term="true"]{background:var(--canvas)}
+.rf-lane-h{display:flex;align-items:center;gap:7px;padding:11px 12px 9px;border-bottom:1px solid var(--divider)}
+.rf-lane-dot{width:7px;height:7px;border-radius:50%;flex:none}
+.rf-lane-t{font-size:13px;font-weight:600;color:var(--text-900)}
+.rf-lane-n{font-size:12px;font-weight:600;color:var(--text-500);background:var(--divider);border-radius:var(--r-full);padding:1px 7px;margin-left:auto}
+.rf-lane-ai{display:flex;align-items:center;gap:4px;padding:7px 12px 0;font-size:11px;color:var(--text-400)}
+.rf-lane-body{padding:8px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;flex:1;min-height:56px}
+.rf-lane-empty{padding:18px 12px;text-align:center;font-size:12px;color:var(--text-400)}
+
+/* 泳道卡：只可点开详情，不可拖 */
+.rf-lane-card{width:100%;text-align:left;background:var(--white);border:1px solid var(--border-200);border-radius:var(--r-md);padding:9px 10px;cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:border-color var(--dur-fast),box-shadow var(--dur-fast),transform var(--dur-fast);animation:enter-up var(--dur-base) var(--ease-out) both}
+.rf-lane-card:hover{border-color:var(--blue-border);box-shadow:var(--shadow-sm);transform:translateY(-1px)}
+.rf-lane-card-top{display:flex;align-items:flex-start;gap:7px}
+/* 标题外层：承担 flex item 角色（min-width:0 才允许长词收缩而不撑破卡片） */
+.rf-lane-card-tw{flex:1 1 auto;min-width:0}
+/* 标题不截断：切标题会改变语义（「…而不是等人」读起来是另一句话）。
+   不用 -webkit-line-clamp —— 它依赖 display:-webkit-box，而该值在 flex 链路上会被
+   blockify 成 flow-root，clamp 失效后只剩 overflow:hidden 硬切，连省略号都没有。 */
+.rf-lane-card-t{font-size:13px;line-height:19px;font-weight:600;color:var(--text-900);text-wrap:pretty;overflow-wrap:anywhere}
+.rf-lane-card-meta{display:flex;flex-wrap:wrap;gap:5px}
+.rf-lane-card-meta:empty{display:none}
+.rf-lane-card-goal{display:flex;align-items:center;gap:4px;font-size:11px;line-height:16px;color:var(--blue-primary);text-wrap:pretty}
+.rf-lane-card-foot{font-size:11px;color:var(--text-400)}
+
+/* 投递选择器第三列：子项目只读展示（需求不提给子项目） */
+.st-pf-opt[data-off="true"]{cursor:default;opacity:.55;pointer-events:none}
